@@ -1335,6 +1335,7 @@ object DictateController {
         ) return
         outputTarget = OutputTarget.RECOGNITION_SERVICE
         recognitionFieldSensitive = sensitiveField
+        pttStopPending = false
         startRecording(context)
     }
 
@@ -1347,7 +1348,14 @@ object DictateController {
 
     /** Stops the recognition recording and transcribes it; the result flows to the recognition callback. */
     fun stopRecognition(context: Context) {
-        if (_state.value is UiState.Recording) stopAndTranscribe(context)
+        if (_state.value is UiState.Recording) {
+            stopAndTranscribe(context)
+        } else if (startJob?.isActive == true) {
+            // Still starting (audio focus, Bluetooth): end it the moment the recorder exists, as a released
+            // push-to-talk does (#489). Dropped here, the recording ran on until the silence timer ended it.
+            pttStopSends = true
+            pttStopPending = true
+        }
     }
 
     /** Aborts a recognition recording without transcribing (the caller cancelled). */
@@ -1703,7 +1711,19 @@ object DictateController {
                     // Most common cause is the missing RECORD_AUDIO permission (granted in onboarding).
                     appContext.getString(R.string.dictate__error_recording_failed, t.message ?: ""),
                 )
+                endRecognitionWithout("recordingFailed")
             }
+        }
+    }
+
+    /**
+     * Ends a system voice-input request that never reached [transcribe], whose outcome hook is the only one
+     * the caller hears (#489). Without it a request whose microphone failed, or that was stopped before a
+     * single sample, left the calling keyboard waiting for a result that never came.
+     */
+    private fun endRecognitionWithout(outcome: String) {
+        if (outputTarget == OutputTarget.RECOGNITION_SERVICE) {
+            dev.patrickgold.florisboard.dictate.recognition.RecognitionBridge.completeOutcome(outcome)
         }
     }
 
@@ -1836,6 +1856,7 @@ object DictateController {
             } else {
                 carry?.delete()
                 _state.value = UiState.Error(context.getString(R.string.dictate__error_no_audio))
+                endRecognitionWithout("noSpeech")
             }
             return
         }
@@ -2232,6 +2253,7 @@ object DictateController {
                             // Single-call multimodal (issue #130): route audio through chat/completions.
                             useChatAudio = chatAudio,
                             trustUserCerts = account.trustUserCerts,
+                            clientCertAlias = account.clientCertAlias,
                             timeoutSeconds = prefs.dictate.requestTimeout.get().toLong(),
                             handOverUnreachable = fallbackId != null,
                         ).transcribe(
@@ -2250,6 +2272,7 @@ object DictateController {
                                 proxy = prefs.dictate.dictateProxyConfig(),
                                 useChatAudio = chatAudio,
                                 trustUserCerts = account.trustUserCerts,
+                                clientCertAlias = account.clientCertAlias,
                                 timeoutSeconds = prefs.dictate.requestTimeout.get().toLong(),
                                 handOverUnreachable = fallbackId != null,
                             ).transcribe(
@@ -2907,6 +2930,16 @@ object DictateController {
                     showLive(realtimeFinal.toString())
                 }
             }
+            // The provider's whole transcript so far (Gemini Live, #488). showLive already works from the
+            // whole text, so the preview follows an edit to earlier words like it follows any other change.
+            override fun onTranscriptReplaced(text: String) {
+                realtimeLastTextAt = SystemClock.elapsedRealtime()
+                scope.launch {
+                    realtimeFinal.setLength(0)
+                    realtimeFinal.append(text.trim())
+                    showLive(realtimeFinal.toString())
+                }
+            }
             override fun onError(t: Throwable) { realtimeFailed = true }
             override fun onClosed() { closed.complete(Unit) }
         }
@@ -2932,6 +2965,7 @@ object DictateController {
                     vocabulary = customWordList(prefs),
                     proxy = prefs.dictate.dictateProxyConfig(),
                     trustUserCerts = account.trustUserCerts,
+                    clientCertAlias = account.clientCertAlias,
                 )
             }
         }.getOrElse { realtimeFailed = true; null } ?: return null
@@ -3516,6 +3550,7 @@ object DictateController {
                         proxy = prefs.dictate.dictateProxyConfig(),
                         useChatAudio = false,
                         trustUserCerts = account.trustUserCerts,
+                        clientCertAlias = account.clientCertAlias,
                         timeoutSeconds = prefs.dictate.requestTimeout.get().toLong(),
                         handOverUnreachable = fallbackId != null,
                     ).transcribe(request)
@@ -3529,6 +3564,7 @@ object DictateController {
                             proxy = prefs.dictate.dictateProxyConfig(),
                             useChatAudio = false,
                             trustUserCerts = account.trustUserCerts,
+                            clientCertAlias = account.clientCertAlias,
                             timeoutSeconds = prefs.dictate.requestTimeout.get().toLong(),
                             handOverUnreachable = fallbackId != null,
                         ).transcribe(request.copy(audioFile = toUpload))
@@ -4834,7 +4870,9 @@ object DictateController {
             _state.value = UiState.Rewording(context.getString(R.string.dictate__status_formatting))
             // Hint the model with the readable language name ("German"), or "unknown" for auto-detect.
             val languageName = DictateLanguages.englishNameFor(prefs.dictate.activeInputLanguage.get())
-            val formatPrompt = DictatePromptDefaults.buildAutoFormattingPrompt(languageName, text)
+            val formatPrompt = DictatePromptDefaults.buildAutoFormattingPrompt(
+                languageName, text, DictatePromptDefaults.userInstructionOf(systemPrompt()),
+            )
             val formatted = rewordOrKeep(text) { requestRewordRaw(formatPrompt) }
             // Safety net (#124): on (near-)empty input the model sometimes echoes the formatting prompt
             // itself instead of returning nothing. If the result looks like that prompt, discard it and keep
@@ -4983,6 +5021,7 @@ object DictateController {
                     baseUrlOverride = baseUrl,
                     proxy = prefs.dictate.dictateProxyConfig(),
                     trustUserCerts = account.trustUserCerts,
+                    clientCertAlias = account.clientCertAlias,
                 ).listModels()
             }
         }
@@ -5040,6 +5079,7 @@ object DictateController {
             baseUrlOverride = baseUrlOverrideFor(account),
             proxy = prefs.dictate.dictateProxyConfig(),
             trustUserCerts = account.trustUserCerts,
+            clientCertAlias = account.clientCertAlias,
             timeoutSeconds = prefs.dictate.requestTimeout.get().toLong(),
         )
         // Reasoning (#141): the account's own setting, unless the prompt asks for a level of its own (#155).
@@ -5098,6 +5138,11 @@ object DictateController {
                 promptsDb(context).getAll().filter { it.autoApply && it.snippetBody() == null }
             }
             autoApply.forEach { p -> p.prompt?.takeIf { it.isNotBlank() }?.let { parts.add(it) } }
+            // The user's own rewording instruction goes wherever the two-call path would have sent a rewording
+            // request (#497), so only with something folded in above.
+            if (prefs.dictate.autoFormattingEnabled.get() || autoApply.isNotEmpty()) {
+                DictatePromptDefaults.userInstructionOf(systemPrompt())?.let { parts.add(it) }
+            }
         }
         // The same anchor the two-call path gets from REWORDING_BE_PRECISE (issue #268). The prompts
         // folded in above are seeded in the device's locale, so on a Ukrainian phone a "fix my grammar"
