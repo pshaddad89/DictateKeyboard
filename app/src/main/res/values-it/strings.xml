@@ -655,6 +655,7 @@
     <string name="clip__paste_item">Incolla</string>
     <string name="clip__back_to_text_input">Torna all\'immissione di testo</string>
     <string name="clip__cant_paste">Questa app non permette di incollare questo contenuto.</string>
+    <string name="clip__media_copied_to_clipboard">Copiato: tieni premuto per incollare. Questa app non accetta immagini dalla tastiera.</string>
     <string name="clipboard__cleared_primary_clip">Clip principale cancellata</string>
     <string name="clipboard__cleared_history">Cronologia cancellata</string>
     <string name="clipboard__cleared_full_history">Tutta la cronologia cancellata</string>
@@ -1248,6 +1249,12 @@
     <string name="dictate__providers_check_err_auth">La chiave è stata rifiutata. Controllala e verifica che l’indirizzo appartenga allo stesso account.</string>
     <string name="dictate__providers_check_err_model">La chiave funziona, ma non può usare questo modello. Scegli un altro modello o abilita questo nelle impostazioni del progetto presso il fornitore.</string>
     <string name="dictate__error_model_unavailable">Modello non disponibile per questa chiave</string>
+    <string name="dictate__model_retiring_short">{provider} dismette {model} in data {date}</string>
+    <string name="dictate__model_retired_short">{provider} ha dismesso {model}</string>
+    <string name="dictate__model_retiring_action">Cambia</string>
+    <string name="dictate__model_retiring_field">{provider} dismette questo modello in data {date}.</string>
+    <string name="dictate__model_retired_field">{provider} ha dismesso questo modello in data {date}.</string>
+    <string name="dictate__model_replacement">Alternativa consigliata: {model}</string>
     <string name="dictate__providers_check_err_quota">La chiave funziona, ma l’account ha esaurito la quota o ha superato un limite. Controlla il tuo piano presso il provider.</string>
     <string name="dictate__providers_check_err_network">Impossibile raggiungere il server. Controlla l’indirizzo e la connessione a internet.</string>
     <string name="dictate__providers_check_err_timeout">Nessuna risposta in tempo. Il provider potrebbe essere occupato: riprova.</string>
@@ -2370,8 +2377,8 @@
     <string name="sticker__source_hint">Sono punti di partenza, non garanzie: se la cartella non c\'è, il selettore si apre come sempre. Le app che tengono per sé i propri adesivi, come la tastiera Samsung, possono solo condividerli con Dictate.</string>
     <string name="sticker__import_progress">Copia {done} di {total}</string>
     <string name="sticker__import_cancel">Tocca per fermare. Ciò che è stato copiato resta.</string>
-    <string name="sticker__refused_declares_nothing">Questa app non accetta immagini dalla tastiera: copiato negli appunti, tieni premuto per incollare</string>
-    <string name="sticker__refused_accepts_only">Questa app accetta solo {accepted}, questo adesivo è {own}: copiato negli appunti, tieni premuto per incollare</string>
+    <string name="sticker__refused_declares_nothing">Copiato: tieni premuto per incollare. Questa app non accetta immagini dalla tastiera.</string>
+    <string name="sticker__refused_accepts_only">Copiato: tieni premuto per incollare. Questa app accetta solo {accepted}, questo adesivo è {own}.</string>
     <string name="sticker__move_to_pack">Sposta in un pacchetto</string>
     <string name="sticker__pack_none">Nessun pacchetto</string>
     <string name="sticker__move_failed">Non è stato possibile spostare l\'adesivo</string>

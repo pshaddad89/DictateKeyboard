@@ -366,7 +366,13 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                 // change, about focus, not about the screen. The app filter is the exception, and for the
                 // same reason it beats everything else: "nothing over this app" has to mean every window
                 // we own, and a menu left standing would be the one that stayed (#392).
-                if (!screenOn || (!appAllowed && !summoned)) hidePromptMenu()
+                if (!screenOn || (!appAllowed && !summoned)) hidePromptMenu() // FORK: a QS-tile summon beats the app filter
+                // A dictation that starts while the check or the error mark is still up takes over at once
+                // (#502). The flash only says how the last one ended, and someone who taps again is already
+                // past it. Left standing, it swallowed this Recording: the pill opened only when the flash
+                // ran out, its timer stuck at 0:00 and no waveform. The same goes for a re-send from the
+                // error mark (#160), which goes straight to Transcribing.
+                if (holding && BubbleVisibility.pinsBubble(state)) endHold()
                 recordingState = state as? DictateController.UiState.Recording
                 applyState(state)
                 manageForeground(state)
@@ -2009,8 +2015,19 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         holdJob = scope.launch {
             delay(durationMs)
             holding = false
-            applyState(DictateController.state.value)
+            // The ticker too, not only the visuals: the hold kept it off ([manageTicker]), and nothing
+            // else turns it back on while the state stays where it is (#502).
+            val current = DictateController.state.value
+            applyState(current)
+            manageTicker(current)
         }
+    }
+
+    /** Ends a flash early; the caller applies the new state, which the flash had marked to repaint. */
+    private fun endHold() {
+        holdJob?.cancel()
+        holdJob = null
+        holding = false
     }
 
     // --- Recording level ticker ------------------------------------------------------------------

@@ -772,6 +772,7 @@
     <string name="clip__paste_item">Wklej</string>
     <string name="clip__back_to_text_input">Wróć do wprowadzania tekstu</string>
     <string name="clip__cant_paste">Ta aplikacja nie pozwala na wklejanie tej zawartości.</string>
+    <string name="clip__media_copied_to_clipboard">Skopiowano — przytrzymaj, aby wkleić. Ta aplikacja nie przyjmuje obrazów z klawiatury.</string>
     <string name="clipboard__cleared_primary_clip">Wyczyść główny schowek</string>
     <string name="clipboard__cleared_history">Historia została usunięta</string>
     <string name="clipboard__cleared_full_history">Cała historia została usunięta</string>
@@ -1483,6 +1484,12 @@
     <string name="dictate__providers_check_err_auth">Klucz został odrzucony. Sprawdź go i to, czy adres należy do tego samego konta.</string>
     <string name="dictate__providers_check_err_model">Klucz działa, ale nie może używać tego modelu. Wybierz inny model albo zezwól na ten w ustawieniach projektu u dostawcy.</string>
     <string name="dictate__error_model_unavailable">Model niedostępny dla tego klucza</string>
+    <string name="dictate__model_retiring_short">{provider} wycofa {model} dnia {date}</string>
+    <string name="dictate__model_retired_short">Dostawca {provider} wycofał {model}</string>
+    <string name="dictate__model_retiring_action">Zmień</string>
+    <string name="dictate__model_retiring_field">{provider} wycofa ten model dnia {date}.</string>
+    <string name="dictate__model_retired_field">Dostawca {provider} wycofał ten model dnia {date}.</string>
+    <string name="dictate__model_replacement">Zalecany zamiennik: {model}</string>
     <string name="dictate__providers_check_err_quota">Klucz działa, ale konto nie ma już limitu lub go przekroczyło. Sprawdź swój plan u dostawcy.</string>
     <string name="dictate__providers_check_err_network">Nie udało się połączyć z serwerem. Sprawdź adres i połączenie z internetem.</string>
     <string name="dictate__providers_check_err_timeout">Brak odpowiedzi na czas. Dostawca może być obciążony — spróbuj ponownie.</string>
@@ -2607,8 +2614,8 @@
     <string name="sticker__source_hint">To punkty wyjścia, nie gwarancje — jeśli folderu nie ma, wybór otworzy się jak zwykle. Aplikacje, które trzymają naklejki dla siebie, jak klawiatura Samsunga, można tylko udostępnić do Dictate.</string>
     <string name="sticker__import_progress">Kopiowanie {done} z {total}</string>
     <string name="sticker__import_cancel">Dotknij, aby zatrzymać. To, co skopiowane, zostaje.</string>
-    <string name="sticker__refused_declares_nothing">Ta aplikacja nie przyjmuje obrazów z klawiatury — skopiowano do schowka, przytrzymaj, aby wkleić</string>
-    <string name="sticker__refused_accepts_only">Ta aplikacja przyjmuje tylko {accepted}, a ta naklejka to {own} — skopiowano do schowka, przytrzymaj, aby wkleić</string>
+    <string name="sticker__refused_declares_nothing">Skopiowano — przytrzymaj, aby wkleić. Ta aplikacja nie przyjmuje obrazów z klawiatury.</string>
+    <string name="sticker__refused_accepts_only">Skopiowano — przytrzymaj, aby wkleić. Ta aplikacja przyjmuje tylko {accepted}, a ta naklejka to {own}.</string>
     <string name="sticker__move_to_pack">Przenieś do pakietu</string>
     <string name="sticker__pack_none">Bez pakietu</string>
     <string name="sticker__move_failed">Nie udało się przenieść naklejki</string>

@@ -648,6 +648,7 @@
     <string name="clip__paste_item">لصق</string>
     <string name="clip__back_to_text_input">رجوع إلى الإدخال النصي</string>
     <string name="clip__cant_paste">هذا التطبيق لايسمح بلصق المحتويات.</string>
+    <string name="clip__media_copied_to_clipboard">تم النسخ — اضغط مطولًا للصق. هذا التطبيق لا يقبل صورًا من لوحة المفاتيح.</string>
     <string name="clipboard__cleared_primary_clip">تنظيف الحافظة الأساسية</string>
     <string name="clipboard__cleared_history">مسح التاريخ</string>
     <string name="clipboard__cleared_full_history">مسح التاريخ الكامل</string>
@@ -1329,6 +1330,12 @@
     <string name="dictate__providers_check_err_auth">رُفض المفتاح. تحقق منه ومن أن العنوان يخص الحساب نفسه.</string>
     <string name="dictate__providers_check_err_model">المفتاح يعمل، لكن لا يُسمح له باستخدام هذا النموذج. اختر نموذجًا آخر أو اسمح بهذا النموذج في إعدادات المشروع لدى المزوّد.</string>
     <string name="dictate__error_model_unavailable">النموذج غير متاح لهذا المفتاح</string>
+    <string name="dictate__model_retiring_short">سيتوقف {model} لدى {provider} في {date}</string>
+    <string name="dictate__model_retired_short">توقف {model} لدى {provider}</string>
+    <string name="dictate__model_retiring_action">تغيير</string>
+    <string name="dictate__model_retiring_field">سيتوقف هذا النموذج لدى {provider} في {date}.</string>
+    <string name="dictate__model_retired_field">توقف هذا النموذج لدى {provider} في {date}.</string>
+    <string name="dictate__model_replacement">البديل الموصى به: {model}</string>
     <string name="dictate__providers_check_err_quota">المفتاح يعمل، لكن الحساب استنفد حصته أو تجاوز حد الاستخدام. راجع خطتك لدى المزوّد.</string>
     <string name="dictate__providers_check_err_network">تعذّر الوصول إلى الخادم. تحقق من العنوان ومن اتصالك بالإنترنت.</string>
     <string name="dictate__providers_check_err_timeout">لا استجابة في الوقت المحدد. قد يكون المزوّد مشغولًا — أعد المحاولة.</string>
@@ -2457,8 +2464,8 @@
     <string name="sticker__source_hint">هذه نقاط بداية وليست ضمانات — إن لم يكن المجلد موجودًا، يُفتح المنتقي كالمعتاد. التطبيقات التي تحتفظ بملصقاتها لنفسها، مثل لوحة مفاتيح سامسونج، لا يمكن إلا مشاركتها مع Dictate.</string>
     <string name="sticker__import_progress">جارٍ النسخ {done} من {total}</string>
     <string name="sticker__import_cancel">اضغط للإيقاف. ما تم نسخه يبقى.</string>
-    <string name="sticker__refused_declares_nothing">هذا التطبيق لا يقبل صورًا من لوحة المفاتيح — تم النسخ إلى الحافظة، اضغط مطولًا للصق</string>
-    <string name="sticker__refused_accepts_only">هذا التطبيق يقبل {accepted} فقط، وهذا الملصق {own} — تم النسخ إلى الحافظة، اضغط مطولًا للصق</string>
+    <string name="sticker__refused_declares_nothing">تم النسخ — اضغط مطولًا للصق. هذا التطبيق لا يقبل صورًا من لوحة المفاتيح.</string>
+    <string name="sticker__refused_accepts_only">تم النسخ — اضغط مطولًا للصق. هذا التطبيق يقبل {accepted} فقط، وهذا الملصق {own}.</string>
     <string name="sticker__move_to_pack">نقل إلى حزمة</string>
     <string name="sticker__pack_none">بدون حزمة</string>
     <string name="sticker__move_failed">تعذّر نقل الملصق</string>

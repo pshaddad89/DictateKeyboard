@@ -685,7 +685,7 @@ class OpenAiCompatibleClientNetworkTest : FunSpec({
                 ProviderConfig(baseUrl = server.url("/v1/").toString(), apiKey = "test"),
             )
 
-            client.complete(ChatRequest.ofUser("gpt-6.1-sol", "Fix my typos", reasoningEffort = "none"))
+            client.complete(ChatRequest.ofUser("gpt-6.2-sol", "Fix my typos", reasoningEffort = "none"))
                 .text shouldBe "Hi."
 
             server.takeRequest()
@@ -1542,5 +1542,33 @@ class OpenAiCompatibleClientNetworkTest : FunSpec({
         // The same words in a 5xx are the server's trouble, and a plain bad request stays unknown.
         DictateApiException.fromHttp(503, "Overloaded for this model").kind shouldBe DictateApiException.Kind.SERVER_ERROR
         DictateApiException.fromHttp(400, "Invalid JSON payload").kind shouldBe DictateApiException.Kind.UNKNOWN
+    }
+
+    test("a model the provider switched off reads as retired, one the key may not use does not (#503)") {
+        // The providers' own words, asked of the endpoints on 2026-12-02.
+        val gemini = DictateApiException.fromHttp(
+            404,
+            "This model models/gemini-2.0-flash is no longer available. Please update your code to use " +
+                "models/gemini-3.8-flash for the latest features and improvements.",
+        )
+        gemini.kind shouldBe DictateApiException.Kind.MODEL_UNAVAILABLE
+        gemini.isModelRetired shouldBe true
+        DictateApiException.fromHttp(
+            404, "This model models/gemini-2.5-flash-lite is no longer available to new users.",
+        ).isModelRetired shouldBe true
+        val openai = DictateApiException.fromHttp(
+            404,
+            "The model `gpt-4.1-nano` has been deprecated, learn more here: https://platform.openai.com/docs/deprecations",
+            code = "model_not_found",
+        )
+        openai.kind shouldBe DictateApiException.Kind.MODEL_UNAVAILABLE
+        openai.isModelRetired shouldBe true
+        // A project that may not use the model: the same kind, but nothing was switched off.
+        DictateApiException.fromHttp(
+            403, "Project proj_x does not have access to model gpt-6-luna", code = "model_not_found",
+        ).isModelRetired shouldBe false
+        // Retired words about something that is no model stay what they were.
+        DictateApiException.fromHttp(503, "The service is no longer available, try later").kind shouldBe
+            DictateApiException.Kind.SERVER_ERROR
     }
 })

@@ -60,7 +60,8 @@ data class ReasoningSpec(
  * ids the provider's own list uses for the same model. [languages] names the only languages a speech model
  * understands where it is limited to a few (flux-general-en: English), so the check does not score it on
  * German; null is many, or not limited as far as anyone measured. [verified] is the day the provider check
- * last saw it do what [roles] say; null means listed but never confirmed, and [note] says why.
+ * last saw it do what [roles] say; null means listed but never confirmed, and [note] says why. A shutdown
+ * date is not kept here but in [Retirement], since most models that retire are ones the app no longer offers.
  */
 data class ModelSpec(
     val id: String,
@@ -69,9 +70,33 @@ data class ModelSpec(
     val aliases: Set<String> = emptySet(),
     val languages: Set<String>? = null,
     val verified: LocalDate? = null,
-    val retiresOn: LocalDate? = null,
     val note: String? = null,
+    /**
+     * The audio containers this model takes where they differ from its provider's
+     * [ProviderPreset.acceptedAudioContainers]; null for the provider's own list. Asked of the endpoint, like the
+     * provider lists, and read through [ProviderPreset.acceptedAudioContainersFor].
+     */
+    val containers: Set<AudioContainer>? = null,
 )
+
+/**
+ * A model its provider switches off [on], and the model the provider names to use instead (#503).
+ *
+ * The models that retire are mostly ones the app stopped offering long ago and someone still has typed or
+ * picked into an account, so these are kept apart from [ModelSpec]: an entry there would make [ModelCatalog.spec]
+ * know the model, and a known model with no reasoning entry gets no reasoning field at all, which would take
+ * the setting away from whoever uses it in its last weeks. [aliases] are the dated snapshot ids the provider
+ * retires with it. [replacement] is the provider's own suggestion, null where it names none.
+ */
+data class Retirement(
+    val id: String,
+    val on: LocalDate,
+    val replacement: String? = null,
+    val aliases: Set<String> = emptySet(),
+) {
+    /** One string per model and date, for remembering that the user has been told. */
+    fun key(providerId: String): String = "$providerId/$id/$on"
+}
 
 /**
  * Per provider, the models the app offers and what is known about each of them: one place instead of
@@ -90,6 +115,15 @@ object ModelCatalog {
     private val NOV_11 = LocalDate.of(2026, 11, 11)
     private val NOV_13 = LocalDate.of(2026, 11, 13)
     private val NOV_18 = LocalDate.of(2026, 11, 18)
+    private val DEC_2 = LocalDate.of(2026, 12, 2)
+    private val DEC_10 = LocalDate.of(2026, 12, 10)
+
+    /**
+     * What Cohere's transcription models take through OpenRouter, asked of the endpoint 2026-12-09: wav, mp3,
+     * ogg and flac; m4a, webm, aac and amr came back 400 "Unsupported audio format … supported formats are flac,
+     * mp3, mpeg, mpga, ogg, wav". Cohere's own docs say the same.
+     */
+    private val COHERE_CONTAINERS = setOf(AudioContainer.WAV, AudioContainer.MP3, AudioContainer.OGG, AudioContainer.FLAC)
 
     private val T = setOf(ModelRole.TRANSCRIPTION)
     private val R = setOf(ModelRole.REALTIME)
@@ -124,7 +158,9 @@ object ModelCatalog {
             effort("none", "low", "medium", "high", "xhigh", whenOmitted = "medium", sentByDefault = "none"),
             verified = NOV_4,
         ),
-        ModelSpec("gpt-6.1-sol", C, effort("low", "medium", "high", "xhigh"), verified = NOV_4),
+        // OpenAI's successor for gpt-5, gpt-5-pro, o3 and o3-pro (deprecations page, 2026-12-02), in place of
+        // gpt-6.1-sol. The same four values as 6.1, "none" refused by name; 1.5 s for the check's rewording.
+        ModelSpec("gpt-6.2-sol", C, effort("low", "medium", "high", "xhigh"), verified = DEC_2),
         ModelSpec("gpt-live-transcribe", R, verified = NOV_3),
         ModelSpec("gpt-realtime-whisper", R, verified = NOV_3),
         ModelSpec("gpt-transcribe", TR, verified = NOV_3),
@@ -157,6 +193,17 @@ object ModelCatalog {
         ),
         ModelSpec("microsoft/mai-transcribe-2", T, verified = NOV_3),
         ModelSpec("mistralai/voxtral-mini-transcribe", T, verified = NOV_3),
+        // Cohere Transcribe 2 (#511), released 2026-12-07; Cohere's own API gives transcription to trial keys
+        // only, so OpenRouter is the way in. $0.09 an hour, the Nano $0.03, against gpt-transcribe's $0.27.
+        ModelSpec(
+            "cohere/transcribe-2", T, verified = DEC_10, containers = COHERE_CONTAINERS,
+            note = "en 100 %, de 94 % with and without the language; no custom words (Cohere takes none); " +
+                "fillers kept unless provider.options.cohere.transcript_mode=clean, which the client sends.",
+        ),
+        ModelSpec(
+            "cohere/transcribe-2-nano", T, verified = DEC_10, containers = COHERE_CONTAINERS,
+            note = "The 450M Nano that also runs on the device (#511); the same results as the 2B on the check's samples.",
+        ),
         ModelSpec(
             "deepgram/nova-3", T, verified = NOV_4,
             note = "No language detection through OpenRouter: German natural speech without a language came back " +
@@ -228,11 +275,11 @@ object ModelCatalog {
     val TOGETHER = listOf(
         ModelSpec("openai/gpt-oss-120b", C, GPT_OSS, verified = NOV_4),
         ModelSpec("deepseek-ai/DeepSeek-V4.1-Flash", C, effort("none", "low", "high", "xhigh", "max"), verified = NOV_4),
-        ModelSpec("moonshotai/Kimi-K3", C, NONE_TO_HIGH, verified = NOV_4),
-        ModelSpec(
-            "Qwen/Qwen3.8-Flash", C,
-            note = "Served by a third party: refused until the account allows third-party data sharing.",
-        ),
+        // Since November it refuses "minimal", "medium" and "xhigh" by name and takes none, low, high and max
+        // (2026-12-02); max thought no more than high (149 tokens against 163), so it is not offered.
+        ModelSpec("moonshotai/Kimi-K3", C, effort("none", "low", "high"), verified = DEC_2),
+        // Qwen/Qwen3.8-Flash is gone: since November it answers only streamed requests ("This model only
+        // supports streaming", 2026-12-02), and a rewording is one plain request, so every one failed.
     )
 
     val DEEPINFRA = listOf(
@@ -294,22 +341,24 @@ object ModelCatalog {
     )
 
     val ASSEMBLYAI = listOf(
-        // AssemblyAI's recommended model for recorded audio since the 3.5 generation; the only one of the three
-        // to spell both names of the names sample (2026-11-04).
-        ModelSpec("universal-3-5-pro", T, verified = NOV_4),
+        // AssemblyAI's model for recorded audio since 2026-11-17, at the $0.21 an hour of the Universal-3.5 Pro
+        // it replaced. 3.5 Pro and 3 Pro were deprecated that day, retirement date "to be announced" with at least
+        // 90 days' notice (their model-versions page, read 2026-12-02), so neither is offered any more; whoever
+        // picked one keeps it until the date is known and goes into [retirements].
+        ModelSpec("assemblyai-stt-3-7", T, verified = DEC_2),
         // Their Dictation endpoint rather than a model (#478): Universal-3.6 Pro, then their own cleanup of
         // fillers and self-corrections, in one request of 0.3–1.4 s where the job above takes 3–6.5 s.
-        // $0.62 an hour of audio, three times Universal-3.5 Pro, so not the default.
+        // $0.62 an hour of audio, three times the job's model, so not the default.
         ModelSpec(
             ProviderRegistry.ASSEMBLYAI_DICTATION_MODEL, T, verified = NOV_11,
             note = "Not a model id: the Dictation endpoint, which cleans the transcript up as well.",
         ),
-        ModelSpec("universal-3-pro", T, verified = NOV_4),
         ModelSpec("universal-2", T, verified = NOV_4),
+        // "For notetakers and ambient transcription", 32 languages, $0.30 an hour against 3.6 Pro's $0.45
+        // (AssemblyAI's model selection and pricing pages, read 2026-12-02). The Realtime-Agent variant is tuned
+        // for turn-taking in voice agents and costs $0.45; it is not offered.
+        ModelSpec("assemblyai-stt-3-7-realtime", R, verified = DEC_2),
         ModelSpec("universal-3-6-pro", R, verified = NOV_3),
-        // German came back empty with espeak (2026-11-03); 88 % with natural speech (2026-11-04).
-        ModelSpec("universal-streaming-multilingual", R, verified = NOV_4),
-        ModelSpec("universal-streaming-english", R, languages = setOf("en"), verified = NOV_3),
     )
 
     val AZURE = listOf(
@@ -362,6 +411,12 @@ object ModelCatalog {
         ModelSpec("gpt-oss-120b", C, GPT_OSS, verified = NOV_4),
         // OVH's refusal names its own default: "Supported types are xhigh (default), medium, and low."
         ModelSpec("Qwen3.8-27B", C, effort("none", "low", "medium", "xhigh", whenOmitted = "xhigh"), verified = NOV_4),
+        // Both new in OVHcloud's list in November; each returned the corrected sentence alone in 2.4 and 2.6 s
+        // (2026-12-02). DeepSeek takes the same words as at Scaleway and DeepInfra and refuses "minimal" and
+        // "medium" by name. Gemma takes none to high and refuses xhigh and max; low to high all thought about
+        // as much (212–260 tokens), none switched it off (11).
+        ModelSpec("DeepSeek-V4.1-Flash-1017", C, effort("none", "low", "high", "xhigh", "max"), verified = DEC_2),
+        ModelSpec("gemma-4-26b-a4b", C, NONE_TO_HIGH, verified = DEC_2),
         ModelSpec("whisper-large-v3", T, verified = NOV_3),
         ModelSpec("whisper-large-v3-turbo", T, verified = NOV_3),
     )
@@ -390,17 +445,84 @@ object ModelCatalog {
         "ovhcloud" to OVHCLOUD,
     )
 
+    private val OCT_23 = LocalDate.of(2026, 10, 23)
+    private val DEC_11 = LocalDate.of(2026, 12, 11)
+    private val JAN_14 = LocalDate.of(2027, 1, 14)
+    private val JAN_20 = LocalDate.of(2027, 1, 20)
+    private val FEB_1 = LocalDate.of(2027, 2, 1)
+    private val FEB_26 = LocalDate.of(2027, 2, 26)
+
+    /**
+     * Models providers are switching off, with the date and the replacement each provider names (#503). The
+     * app warns whoever has one chosen; see [Retirement] for why they are not [ModelSpec]s.
+     *
+     * OpenAI: its deprecations page, read 2026-12-02; every replacement named was in `/v1/models` that day. Each
+     * of these was in an OpenAI list Dictate once offered, or is the dated snapshot of one; gpt-4.1-nano is
+     * already off and stays listed so that someone who has not dictated since hears why. A refused one answers
+     * `model_not_found`, "The model `gpt-4.1-nano` has been deprecated" (asked of the endpoint the same day).
+     *
+     * Gemini has none here although its page dates gemini-2.5-pro and gemini-2.5-flash for 2026-12-01: it says
+     * their requests are routed on to newer models rather than refused, so nothing stops working for the people
+     * who still have them. Keys without earlier 2.5 use get a 404 "no longer available", which
+     * [DictateApiException.isModelRetired] reads.
+     */
+    private val retirements: Map<String, List<Retirement>> = mapOf(
+        "openai" to listOf(
+            Retirement("gpt-5", DEC_11, "gpt-6.2-sol", setOf("gpt-5-2025-08-07")),
+            Retirement("gpt-5-mini", DEC_11, "gpt-6.1-terra", setOf("gpt-5-mini-2025-08-07")),
+            Retirement("gpt-5-nano", DEC_11, "gpt-6-luna", setOf("gpt-5-nano-2025-08-07")),
+            Retirement("gpt-5-pro", DEC_11, "gpt-6.2-sol", setOf("gpt-5-pro-2025-10-06")),
+            Retirement("o3", DEC_11, "gpt-6.2-sol", setOf("o3-2025-04-16")),
+            Retirement("o3-pro", DEC_11, "gpt-6.2-sol", setOf("o3-pro-2025-06-10")),
+            Retirement("gpt-4o", JAN_14, "gpt-6-luna", setOf("gpt-4o-2024-08-06", "gpt-4o-2024-11-20")),
+            Retirement("gpt-4o-mini", JAN_14, "gpt-6-luna", setOf("gpt-4o-mini-2024-07-18")),
+            Retirement("gpt-4.1", JAN_14, "gpt-6-luna", setOf("gpt-4.1-2025-04-14")),
+            Retirement("gpt-4.1-mini", JAN_14, "gpt-6-luna", setOf("gpt-4.1-mini-2025-04-14")),
+            Retirement("gpt-4.1-nano", OCT_23, "gpt-5.6-luna", setOf("gpt-4.1-nano-2025-04-14")),
+            // OpenAI names its December snapshot, which goes on FEB_26 with the rest of the family.
+            Retirement("gpt-4o-mini-transcribe-2025-03-20", JAN_20, "gpt-transcribe"),
+            Retirement("whisper-1", FEB_26, "gpt-transcribe"),
+            Retirement("gpt-4o-transcribe", FEB_26, "gpt-transcribe"),
+            Retirement("gpt-4o-mini-transcribe", FEB_26, "gpt-transcribe", setOf("gpt-4o-mini-transcribe-2025-12-15")),
+            Retirement("gpt-4o-transcribe-diarize", FEB_26, "gpt-transcribe"),
+        ),
+        // AssemblyAI's model-versions page, read 2026-12-02: both Universal-Streaming models were deprecated on
+        // 2026-11-17 and retire on 2027-02-01. Dictate offered them as the cheaper streaming tier until 6.5.
+        "assemblyai" to listOf(
+            Retirement("universal-streaming-english", FEB_1, "assemblyai-stt-3-7-realtime"),
+            Retirement("universal-streaming-multilingual", FEB_1, "assemblyai-stt-3-7-realtime"),
+        ),
+    )
+
     /** The providers with an entry. */
     val providerIds: Set<String> get() = byProvider.keys
 
     /** The models the catalog knows for [providerId], in the order the app should offer them. */
     fun modelsOf(providerId: String): List<ModelSpec> = byProvider[providerId].orEmpty()
 
-    /** The ids of [providerId]'s models that the app offers for [role], in catalog order. */
+    /** The ids of [providerId]'s models that the app offers for [role], in catalog order; none that is retiring. */
     fun idsOf(providerId: String, role: ModelRole): List<String> =
-        modelsOf(providerId).filter { role in it.roles }.map { it.id }
+        modelsOf(providerId).filter { role in it.roles && retirement(providerId, it.id) == null }.map { it.id }
 
     /** [modelId] at [providerId], by its id or one of its aliases; null for a model the catalog does not know. */
     fun spec(providerId: String, modelId: String): ModelSpec? =
         modelsOf(providerId).firstOrNull { it.id == modelId || modelId in it.aliases }
+
+    /** Every model [providerId] is retiring or has retired, as far as the catalog knows. */
+    fun retirementsOf(providerId: String): List<Retirement> = retirements[providerId].orEmpty()
+
+    /** When [providerId] switches [modelId] off, by its id or a snapshot id; null for a model with no date. */
+    fun retirement(providerId: String, modelId: String): Retirement? =
+        modelId.trim().takeIf { it.isNotEmpty() }?.let { id ->
+            retirementsOf(providerId).firstOrNull { it.id == id || id in it.aliases }
+        }
+
+    /**
+     * Of [chosen] (provider id to model id, most important first), the first model with a shutdown date whose
+     * [Retirement.key] is not in [told]: the one the user should hear about next. Paired with its provider id.
+     */
+    fun nextToTell(chosen: List<Pair<String, String>>, told: Set<String>): Pair<String, Retirement>? =
+        chosen.firstNotNullOfOrNull { (providerId, modelId) ->
+            retirement(providerId, modelId)?.takeIf { it.key(providerId) !in told }?.let { providerId to it }
+        }
 }

@@ -766,6 +766,7 @@
     <string name="clip__paste_item">Вставить</string>
     <string name="clip__back_to_text_input">Вернуться к вводу текста</string>
     <string name="clip__cant_paste">Приложение не позволяет вставлять такие данные.</string>
+    <string name="clip__media_copied_to_clipboard">Скопировано — удерживайте для вставки. Это приложение не принимает изображения с клавиатуры.</string>
     <string name="clipboard__cleared_primary_clip">Очищена основная запись</string>
     <string name="clipboard__cleared_history">Очищена история</string>
     <string name="clipboard__cleared_full_history">Очищена полная история</string>
@@ -1472,6 +1473,12 @@
     <string name="dictate__providers_check_err_auth">Ключ отклонён. Проверьте его и то, относится ли адрес к той же учётной записи.</string>
     <string name="dictate__providers_check_err_model">Ключ работает, но не может использовать эту модель. Выберите другую модель или разрешите эту в настройках проекта у провайдера.</string>
     <string name="dictate__error_model_unavailable">Модель недоступна для этого ключа</string>
+    <string name="dictate__model_retiring_short">{provider} отключит {model} {date}</string>
+    <string name="dictate__model_retired_short">Поставщик {provider} отключил {model}</string>
+    <string name="dictate__model_retiring_action">Изменить</string>
+    <string name="dictate__model_retiring_field">{provider} отключит эту модель {date}.</string>
+    <string name="dictate__model_retired_field">Поставщик {provider} отключил эту модель {date}.</string>
+    <string name="dictate__model_replacement">Рекомендуемая замена: {model}</string>
     <string name="dictate__providers_check_err_quota">Ключ работает, но на счёте нет квоты или превышен лимит. Проверьте свой тариф у провайдера.</string>
     <string name="dictate__providers_check_err_network">Не удалось связаться с сервером. Проверьте адрес и подключение к интернету.</string>
     <string name="dictate__providers_check_err_timeout">Ответ не пришёл вовремя. Провайдер может быть загружен — попробуйте ещё раз.</string>
@@ -2596,8 +2603,8 @@
     <string name="sticker__source_hint">Это отправные точки, а не гарантии: если папки нет, выбор откроется как обычно. Приложения, которые держат стикеры при себе — например, клавиатура Samsung, — могут только отправить их в Dictate через «Поделиться».</string>
     <string name="sticker__import_progress">Копирование {done} из {total}</string>
     <string name="sticker__import_cancel">Нажмите, чтобы остановить. Скопированное останется.</string>
-    <string name="sticker__refused_declares_nothing">Это приложение не принимает изображения с клавиатуры — скопировано в буфер обмена, удерживайте для вставки</string>
-    <string name="sticker__refused_accepts_only">Это приложение принимает только {accepted}, а этот стикер — {own}. Скопировано в буфер обмена, удерживайте для вставки</string>
+    <string name="sticker__refused_declares_nothing">Скопировано — удерживайте для вставки. Это приложение не принимает изображения с клавиатуры.</string>
+    <string name="sticker__refused_accepts_only">Скопировано — удерживайте для вставки. Это приложение принимает только {accepted}, а этот стикер — {own}.</string>
     <string name="sticker__move_to_pack">Переместить в набор</string>
     <string name="sticker__pack_none">Без набора</string>
     <string name="sticker__move_failed">Не удалось переместить стикер</string>

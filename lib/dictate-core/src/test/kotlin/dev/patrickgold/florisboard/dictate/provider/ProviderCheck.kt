@@ -194,7 +194,7 @@ private class Check(
                     .forEach { transcriptionReasoning(preset, client, it, scrub) }
             }
             if ("batch" in parts) sttModels.forEach { batch(preset, client, it, scrub) }
-            if ("formats" in parts) formatModels(sttModels).forEach { formats(preset, client, it, scrub) }
+            if ("formats" in parts) formatModels(preset.id, sttModels).forEach { formats(preset, client, it, scrub) }
         }
         if (preset.capabilities.chat) {
             val chatModels = (listOfNotNull(preset.defaultChatModel) + preset.curatedChatModels +
@@ -368,18 +368,21 @@ private class Check(
     ).filter { File(fixtures, "${it.name}.wav").exists() }
 
     /**
-     * The models whose formats are checked: the first, and each that takes the audio to an endpoint of its own,
-     * which may take other containers (AssemblyAI's Dictation reads the part's content type and refuses AMR).
+     * The models whose formats are checked: the first, each that takes the audio to an endpoint of its own,
+     * which may take other containers (AssemblyAI's Dictation reads the part's content type and refuses AMR),
+     * and each the catalog gives a container list of its own (Cohere through OpenRouter, #511).
      */
-    private fun formatModels(models: List<String>) =
-        models.take(1) + models.drop(1).filter { ProviderRegistry.isAssemblyAiDictationModel(it) }
+    private fun formatModels(presetId: String, models: List<String>) =
+        models.take(1) + models.drop(1).filter {
+            ProviderRegistry.isAssemblyAiDictationModel(it) || ModelCatalog.spec(presetId, it)?.containers != null
+        }
 
     private suspend fun formats(preset: ProviderPreset, client: OpenAiCompatibleClient, model: String, scrub: (String) -> String) {
         for (ext in listOf("wav", "mp3", "m4a", "ogg", "flac", "webm", "aac", "amr")) {
             val (text, ms, error) = timed {
                 client.transcribe(TranscriptionRequest(audioFile = File(fixtures, "en.$ext"), model = model), onRetry = {}).text
             }
-            val claimed = preset.acceptedAudioContainers.joinToString { it.name.lowercase() }.ifEmpty { "unknown" }
+            val claimed = preset.acceptedAudioContainersFor(model).joinToString { it.name.lowercase() }.ifEmpty { "unknown" }
             if (text == null) add(preset, "formats", model, ext, "FAIL", "${scrub(error.orEmpty())} · claimed: $claimed", ms)
             else add(preset, "formats", model, ext, "OK", "${overlap(enText, text)}% of words · claimed: $claimed", ms)
         }
@@ -621,6 +624,16 @@ private class Check(
                 val gone = specs.filter { s -> !listed(s) && specs.any { o -> o.roles == s.roles && listed(o) } }
                     .map { it.id }
                 if (gone.isNotEmpty()) note("in the catalog, missing from the live list: ${ids(gone)}")
+                // The switch-off table (#503): a recommended replacement that is not served would send people
+                // to a dead end, and a retired model that has left the list can be dropped after a while.
+                val retiring = ModelCatalog.retirementsOf(provider)
+                val noReplacement = retiring.mapNotNull { it.replacement }.distinct().filter { it !in live }
+                if (noReplacement.isNotEmpty()) note("recommended as a replacement, missing from the live list: ${ids(noReplacement)}")
+                val today = java.time.LocalDate.now()
+                val offList = retiring.filter { r -> !today.isBefore(r.on) && r.id !in live && r.aliases.none { it in live } }
+                if (offList.isNotEmpty()) {
+                    note("switched off and gone from the live list: ${offList.joinToString { "`${it.id}` (${it.on})" }}")
+                }
                 previousIds?.get(provider)?.let { before ->
                     val added = live - before.toSet()
                     val removed = before - live.toSet()
@@ -675,13 +688,15 @@ private class Check(
                     note("`$model` $part ${it.probe}: ${it.detail.substringAfter("⚠").take(140)}")
                 }
             }
-            val claimed = ProviderRegistry.byId(provider)?.acceptedAudioContainers?.map { it.name.lowercase() }.orEmpty()
-            val formats = list.filter { it.part == "formats" }
-            if (claimed.isNotEmpty() && formats.isNotEmpty()) {
+            // Per model: a model with a list of its own in the catalog is held to that list, the rest to the preset's.
+            for ((model, formats) in list.filter { it.part == "formats" }.groupBy { it.model }) {
+                val claimed = preset?.acceptedAudioContainersFor(model)?.map { it.name.lowercase() }.orEmpty()
+                if (claimed.isEmpty()) continue
+                val whose = if (ModelCatalog.spec(provider, model)?.containers != null) "the catalog" else "the preset"
                 val refusedClaimed = formats.filter { it.outcome == "FAIL" && it.probe in claimed }.map { it.probe }
                 val takenUnclaimed = formats.filter { it.outcome == "OK" && it.probe !in claimed }.map { it.probe }
-                if (refusedClaimed.isNotEmpty()) note("refuses ${refusedClaimed.joinToString()}, which the preset claims")
-                if (takenUnclaimed.isNotEmpty()) note("takes ${takenUnclaimed.joinToString()}, which the preset does not claim")
+                if (refusedClaimed.isNotEmpty()) note("`$model` refuses ${refusedClaimed.joinToString()}, which $whose claims")
+                if (takenUnclaimed.isNotEmpty()) note("`$model` takes ${takenUnclaimed.joinToString()}, which $whose does not claim")
             }
         }
         return lines

@@ -48,6 +48,12 @@ enum class LocalModelKind {
      * field at all — it is neither told a language nor offered "auto", it simply decodes.
      */
     DOLPHIN,
+
+    /**
+     * Cohere Transcribe (#511): an encoder/decoder that is *told* its language, like [CANARY]. sherpa-onnx
+     * runs it through a recognizer of its own, with a decoder graph that takes the prompt and its caches.
+     */
+    COHERE_TRANSCRIBE,
 }
 
 /**
@@ -157,6 +163,30 @@ data class LocalModelSpec(
      * hundreds of megabytes they can no longer delete *and* a recognizer built from the wrong kind.
      */
     val supersededBy: String? = null,
+    /**
+     * Whether very quiet audio is raised to a normal level before this model hears it
+     * ([RecognizerInput.raiseQuiet]): the whole recording before the VAD cuts it, and each piece again.
+     *
+     * A measured fact per model, not a general cure: Cohere Transcribe invents text on recordings that peak
+     * below about 2 % of full scale and reads them correctly once raised. The transducers fall silent on
+     * the same files instead, and what a gain would do to them has not been measured, so they keep their
+     * input exactly as recorded. Raising before the cut matters too: the VAD finds too little speech in a
+     * whisper-quiet recording, and on FLEURS cut that way English went from 13,1 to 7,7 % WER.
+     */
+    val raisesQuietAudio: Boolean = false,
+    /**
+     * Silence appended to every piece before it is decoded, as a multiple of the piece's own length
+     * ([RecognizerInput.padWithSilence]); 0 for none.
+     *
+     * For a decoder whose output the runtime budgets by input length: sherpa-onnx 1.13.3 gives Cohere
+     * Transcribe six tokens per second of audio, and stops it there mid-word. Measured on FLEURS dev,
+     * 2026-12-10, with half again as much silence:
+     * - one pass per recording (up to [maxSegmentSeconds]): German 5,18 → 4,21 % WER, English 4,92 → 4,67;
+     * - pieces cut by the VAD: German 11,5 → 6,0, French 17,5 → 8,5, Japanese 17,0 → 7,9 % CER, Korean
+     *   9,3 → 8,0, Vietnamese 21,9 → 14,8.
+     * The tail costs encoder time only, since the model writes nothing for silence.
+     */
+    val trailingSilence: Float = 0f,
 ) {
     val totalBytes: Long get() = files.sumOf { it.sizeBytes }
 
@@ -173,10 +203,11 @@ data class LocalModelSpec(
         get() = files.any { it.destName == LocalTranscriptionProvider.VAD }
 
     /**
-     * False for a model that has to be *told* which language it is hearing. Only Canary, which is why
-     * it is the one model kept out of [LocalModelCatalog.onboardingPicks].
+     * False for a model that has to be *told* which language it is hearing: Canary and Cohere Transcribe,
+     * which is why they are the models kept out of [LocalModelCatalog.onboardingPicks].
      */
-    val detectsLanguage: Boolean get() = kind != LocalModelKind.CANARY
+    val detectsLanguage: Boolean
+        get() = kind != LocalModelKind.CANARY && kind != LocalModelKind.COHERE_TRANSCRIBE
 }
 
 /**
@@ -242,6 +273,9 @@ object LocalModelCatalog {
         )
         val FLUIDVOICE = ModelCredit(
             "FluidVoice", "CC-BY-4.0", "https://huggingface.co/FluidVoice-Labs/fluid-speech-pro",
+        )
+        val COHERE = ModelCredit(
+            "Cohere Labs", "Apache-2.0", "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano",
         )
 
         /** NVIDIA publishes under CC-BY-4.0 per model, never per family — hence the URL per entry. */
@@ -439,6 +473,98 @@ object LocalModelCatalog {
             LocalModelFile("$REL/fluid-speech-pro-decoder.int8.onnx", LocalTranscriptionProvider.DECODER, 47_234_001, "d13b4731d9c85f95cdd7a19bf1ccd1c9ed287a9f5830cdb365cd1db8ca699687"),
             LocalModelFile("$REL/fluid-speech-pro-joiner.int8.onnx", LocalTranscriptionProvider.JOINER, 6_549_306, "021aabcc9c2ab64cbe7ad8611640d84ccd4b69a89f70f06a047a92c8e675acf3"),
             LocalModelFile("$REL/fluid-speech-pro-tokens.txt", LocalTranscriptionProvider.TOKENS, 93_939, "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"),
+            VAD_FILE,
+        ),
+    )
+
+    /**
+     * ~480 MB. Cohere Transcribe 2.0 Nano (issue #511): Cohere's 450M encoder/decoder of 2026-12-07, and the
+     * most accurate on-device model here for every language it is listed for but Portuguese, which it was not
+     * compared in.
+     *
+     * Measured 2026-12-10 on FLEURS dev through the vendored sherpa-onnx 1.13.3, one recording per sentence and
+     * one pass each, with the input treatment below. Where #481 measured Fluid Speech Pro, the recordings are
+     * the same:
+     * - German 4,21 % WER against Fluid's 4,66 and Ultra's 5,73;
+     * - English 4,67 % on all 150 recordings, where Fluid and Ultra return nothing for six whisper-quiet ones
+     *   and score 5,54 and 6,70 on the other 144;
+     * - Korean 5,76 % CER against SenseVoice's 7,96, Japanese 5,69 against 7,28;
+     * - French 4,05 % WER, Spanish 2,96, Italian 1,90, Portuguese 3,90, Dutch 5,77, Vietnamese 5,75.
+     * Long recordings cut at speech pauses read worse, as for every model here: German 6,0 %, English 7,7,
+     * French 8,5, Japanese 7,9 and Korean 8,0 % CER, Vietnamese 14,8. On a desktop it decodes at twice Fluid's
+     * speed (20× real time at the app's two threads), on a phone at the same speed (see below), at 517 MB
+     * against 729. No transcript in any of the ten languages came out more wrong than right.
+     *
+     * **Ten of the model's fourteen languages, on purpose.** This runtime garbles the other four, and the
+     * fault is sherpa's, not the model's:
+     * - Polish is unstable: nine of 143 recordings at normal level turned into loops ("My mama, my mama…"),
+     *   and the same recording at half or one and a half times the volume came out right. Greek (8,5 %) and
+     *   Arabic (11,2 %) stay well behind Cohere's own figures;
+     * - it maps every token through inverse text normalisation on its own, which empties the byte-fallback
+     *   tokens Chinese characters are spelled with (21 % CER, worse with [trailingSilence]).
+     * Leaving them out of [languages] keeps the model from being chosen for them, and [LocalTranscriptionProvider]
+     * hands it English rather than one of them. sherpa 2.x is reported to fix the Chinese one, but cannot be
+     * taken up yet: it ships an ONNX Runtime whose exact version Smart Turn's Java bridge cannot get from Maven.
+     *
+     * **Silence is appended to every piece** ([trailingSilence]): sherpa 1.13.3 stops this decoder after six
+     * tokens per second of audio, which cut dense speech off mid-word ("kein Leitungsw" in a German
+     * dictation on the emulator) once the VAD had trimmed the silence around it.
+     *
+     * **It has to be told its language**, like [CANARY_180M_FLASH]: this runtime offers it no detection. So
+     * it gets Canary's rule (an unset or unsupported input language becomes English) and stays out of the
+     * setup wizard's picks, where the input language is still on auto-detect.
+     *
+     * **Quiet audio is raised first** ([raisesQuietAudio]). On recordings peaking below about 2 % of full
+     * scale this port wrote "I'm a man of my mind." over and over, or "!!!!", where Cohere's own hosted Nano
+     * read them correctly. Raised to a normal level, it read them correctly too.
+     *
+     * **Provenance, checked rather than trusted.** Nobody official has exported 2.0 for sherpa yet. These
+     * files come from a community chain:
+     * - whisperian converted Cohere's weights to ONNX with 4-bit `MatMulNBits` (accuracy level 4 throughout);
+     * - Sporer rewired the graphs to sherpa's Cohere interface by graph surgery alone. The decoder rebuilds
+     *   Cohere 2.0's six-token prompt from the nine sherpa sends, and `use_itn` selects the clean transcript.
+     *
+     * Every weight was held against Cohere's own `model.safetensors`:
+     * - all 286 int4 weights match one official weight each, at a cosine of 0,9957 or more, which is int4
+     *   rounding;
+     * - the other 450 tensors are bit-identical;
+     * - the 48 depthwise convolutions equal the official ones with their BatchNorm folded in.
+     * The external weight files are inlined, as for Fluid, and change nothing: the repacked set decodes 147 of
+     * 147 German and 129 of 129 Korean sentences to exactly the text of the originals.
+     *
+     * **ARM64 needed one more change to the decoder.** As published it crashed every ARM64 phone at load: a
+     * null-pointer SIGSEGV in ONNX Runtime while `OfflineRecognizer` created the decoder session (Galaxy A55,
+     * 2026-12-10), where the x86 emulator loaded it fine. Both of the decoder's `If` branches read their 4-bit
+     * `MatMulNBits` weights from the parent graph, and ORT's ARM64 prepacking does not cope with a weight held
+     * in an outer scope. choppli reported the same crash on ORT 1.28.2 and fixed it the same way. Each branch
+     * now carries its own copy of the 72 weights it multiplies by, and the parent's copies are gone. The
+     * fp32 embedding table stays shared. The decoder grows from 104 to 141 MB, and it decodes the same 147 and
+     * 129 sentences to the same text.
+     *
+     * On the A55 it then transcribed correctly. Decoding took as long as Fluid's: the extra 41 s of a long
+     * file cost both models about 7.8 s. **Loading takes twice as long**, 8,9 s cold against Fluid's 4,4.
+     * The keyboard starts that load with the recording (#449), so only a dictation shorter than that waits for
+     * the rest. Measured in a release build.
+     *
+     * Licensing: Apache-2.0 (Cohere Labs), and the conversions are Apache-2.0 as well; credited in NOTICE and on
+     * the attributions screen.
+     */
+    val COHERE_TRANSCRIBE_2_NANO = LocalModelSpec(
+        id = "cohere-transcribe-2-nano",
+        displayName = "Cohere Transcribe 2 Nano",
+        // Cohere's own frontend works in chunks of about 35 s, and the port silently loses whatever lies
+        // past that. FLEURS pieces up to 34,6 s decoded whole; 30 leaves a margin.
+        maxSegmentSeconds = 30,
+        languages = listOf("en", "de", "fr", "es", "it", "pt", "nl", "ja", "ko", "vi"),
+        punctuates = true,
+        credit = Credits.COHERE,
+        kind = LocalModelKind.COHERE_TRANSCRIBE,
+        raisesQuietAudio = true,
+        trailingSilence = 0.5f,
+        files = listOf(
+            LocalModelFile("$REL/cohere-transcribe-2-nano-encoder.int4.onnx", LocalTranscriptionProvider.ENCODER, 375_455_050, "6a59a6ba741b73bc1b3060e9a137badc2a5098cdb3bcf359104a6a2f57b24948"),
+            LocalModelFile("$REL/cohere-transcribe-2-nano-decoder.int4.onnx", LocalTranscriptionProvider.DECODER, 140_889_175, "3a5745d0e614ceab601573267a718266935345d1b1ff0a808e832465497e0a5e"),
+            LocalModelFile("$REL/cohere-transcribe-2-nano-tokens.txt", LocalTranscriptionProvider.TOKENS, 207_432, "21ab6cd6f8e45f78021764f2e904e66434ff3a82508463a7f0a218eada320899"),
             VAD_FILE,
         ),
     )
@@ -647,6 +773,43 @@ object LocalModelCatalog {
     )
 
     /**
+     * ~247 MB. GigaAM v4 (#503, sherpa-onnx's `nemo-transducer-punct-giga-am-v4-ru-en-2026-11-28`) —
+     * [GIGAAM_V3_RU]'s successor, and the first GigaAM that hears English as well as Russian. It writes
+     * punctuation and capitals in both, like v3 does in Russian.
+     *
+     * Measured on FLEURS dev with sherpa-onnx 1.13.3, the runtime in `app/libs`, one recording per sentence,
+     * greedy, on 2026-12-02: Russian 4.05 % WER against v3's 5.36 % on the same 150 sentences, a quarter
+     * fewer mistakes, and about a fifth faster (101× against 83× real time on x86). English 6.13 % on the
+     * same 144 files where Parakeet Ultra int8 read 6.70 % (#481), at a third of Ultra's size. No file came
+     * back empty in either language. It loads on 1.13.3 without a code change: the same transducer shape and
+     * `is_giga_am` metadata as v3.
+     *
+     * It replaces v3 the way v3 replaced v2, by [LocalModelSpec.supersededBy]: whoever has v3 keeps it and can
+     * still choose and delete it; nobody new is offered it. The id is new, as it must be (#176).
+     *
+     * Licensing: MIT (GigaChat Team), the licence file inside the export; the ONNX export is sherpa-onnx's
+     * (Apache-2.0). Decoder and joiner are fp32, as in v3, so only the encoder carries `.int8.`.
+     */
+    val GIGAAM_V4_RU_EN = LocalModelSpec(
+        id = "gigaam-v4-ru-en",
+        displayName = "GigaAM v4",
+        // The same 25 s ceiling in GigaAM's README as for v3; FLEURS' 30 s sentences decoded whole on the
+        // desktop, but the app keeps the margin it gives v3.
+        maxSegmentSeconds = 23,
+        languages = listOf("ru", "en"),
+        punctuates = true,
+        credit = Credits.GIGAAM,
+        kind = LocalModelKind.NEMO_TRANSDUCER,
+        files = listOf(
+            LocalModelFile("$REL/gigaam-v4-ru-en-encoder.int8.onnx", LocalTranscriptionProvider.ENCODER, 240_077_125, "fb46dc31e87e4984dae9a2505dceb2cb9bf7b45dc12992dd09425dc0a773ce9d"),
+            LocalModelFile("$REL/gigaam-v4-ru-en-decoder.onnx", LocalTranscriptionProvider.DECODER, 4_600_143, "af4b2b18119edd8886f7f1707e425fdf6d33b04fecee10694946c097b75073d2"),
+            LocalModelFile("$REL/gigaam-v4-ru-en-joiner.onnx", LocalTranscriptionProvider.JOINER, 2_712_927, "5dd00da87105cefba92ee239a04d6e1fdb8b22c3e8240223aa435da732828aee"),
+            LocalModelFile("$REL/gigaam-v4-ru-en-tokens.txt", LocalTranscriptionProvider.TOKENS, 9_982, "4af4f59269ff664ea6a55838b12fa0cb5e07bd5e019202b4d38b3fbc9275e923"),
+            VAD_FILE,
+        ),
+    )
+
+    /**
      * ~232 MB. GigaAM v3 Russian (issue #406) — [GIGAAM_V2_RU]'s successor: slightly smaller, and the
      * first Russian in this catalog that writes punctuation and normalises numbers (the upstream
      * `v3_e2e_rnnt` line; the plain v3 without `punct` in its name does neither).
@@ -674,6 +837,7 @@ object LocalModelCatalog {
         maxSegmentSeconds = 23,
         languages = listOf("ru"),
         punctuates = true,
+        supersededBy = "gigaam-v4-ru-en",
         credit = Credits.GIGAAM,
         kind = LocalModelKind.NEMO_TRANSDUCER,
         files = listOf(
@@ -702,7 +866,7 @@ object LocalModelCatalog {
         // Its whole vocabulary is 196 bytes of Cyrillic letters with not one mark in it, which is the
         // difference [GIGAAM_V3_RU] was added for — and the reason nobody new is offered this one.
         punctuates = false,
-        supersededBy = "gigaam-v3-ru",
+        supersededBy = "gigaam-v4-ru-en",
         credit = Credits.GIGAAM,
         kind = LocalModelKind.NEMO_TRANSDUCER,
         files = listOf(
@@ -921,7 +1085,8 @@ object LocalModelCatalog {
      * Broad coverage and a small download come first: the English Parakeet at 137 MB, then Canary with
      * the four biggest European languages at 208 MB, then the two that speak twenty-five: Fluid Speech
      * Pro first, as the more accurate one, and Parakeet Ultra right behind it at 60 MB less — with the v3
-     * Ultra retired behind them, where only its existing owners see it.
+     * Ultra retired behind them, where only its existing owners see it. Cohere Transcribe 2 Nano comes
+     * next: ten languages, and the most accurate here for English, German, Korean, Japanese and Vietnamese.
      * The language specialists follow, and the two 670 MB entries sink towards the bottom.
      *
      * **Whisper last**, before the live models. It is the one everybody recognises, which is exactly why
@@ -939,9 +1104,11 @@ object LocalModelCatalog {
         FLUID_SPEECH_PRO,
         PARAKEET_ULTRA,
         PARAKEET_TDT_V3,
+        COHERE_TRANSCRIBE_2_NANO,
         FASTCONFORMER_DE,
         SENSE_VOICE_SMALL,
         DOLPHIN_BASE,
+        GIGAAM_V4_RU_EN,
         GIGAAM_V3_RU,
         GIGAAM_V2_RU,
         PARAKEET_PRIMELINE_DE,
@@ -964,16 +1131,17 @@ object LocalModelCatalog {
      * (`LocalTranscriptionProvider.canaryLanguage`), and during setup the input language is still on
      * auto-detect — so it would be handed "en" and would transcribe German as English. Every model
      * offered here either detects its own language (Whisper, SenseVoice) or is language-agnostic while
-     * decoding (the transducers).
+     * decoding (the transducers). **Cohere Transcribe 2 Nano is absent for the same reason** (#511), although
+     * it reads Korean and Japanese better than SenseVoice: it would be handed English too.
      */
     fun onboardingPicks(language: String): List<LocalModelSpec> =
         when (language.lowercase().substringBefore('-').substringBefore('_')) {
             // SenseVoice was trained for these; Whisper only ever treated them as languages number
             // seventy-something. Its fallback is the multilingual Whisper, not the English one.
             "zh", "yue", "ja", "ko" -> listOf(SENSE_VOICE_SMALL, WHISPER_SMALL)
-            // v3 rather than v2: smaller, and the only Russian here that writes punctuation. v2 stays in
-            // the catalog for everyone who already has it, but there is no reason to hand it to anyone new.
-            "ru" -> listOf(GIGAAM_V3_RU, WHISPER_SMALL)
+            // v4 since #503: a quarter fewer mistakes in Russian than v3 and English besides. v3 and v2 stay
+            // in the catalog for everyone who already has them, but there is no reason to hand them to anyone new.
+            "ru" -> listOf(GIGAAM_V4_RU_EN, WHISPER_SMALL)
             // Until #406 the German offer was Whisper Base or 670 MB, and the specialized model was the
             // expensive one. FastConformer is specialized *and* the cheaper of the two, so the shape of
             // this pair finally matches every other language: the one that fits, then the bigger one.
@@ -993,9 +1161,9 @@ object LocalModelCatalog {
 
     /**
      * [all] folded into the rows the picker's first level shows: a family appears once, in the place of
-     * its first member, and everything else stands for itself. Twenty-seven entries become thirteen rows,
-     * of which [visibleTopLevel] shows eleven to anyone new: nine models that are their own choice, plus
-     * Whisper and Kroko — the two retired entries are seen only by the people who have them.
+     * its first member, and everything else stands for itself. Twenty-nine entries become fifteen rows,
+     * of which [visibleTopLevel] shows twelve to anyone new: ten models that are their own choice, plus
+     * Whisper and Kroko — the three retired entries are seen only by the people who have them.
      *
      * Order is [all]'s, which is what keeps the streaming rows a contiguous tail and the "Live" heading
      * where it belongs. Relies on a family's members sitting next to each other — asserted by a test,

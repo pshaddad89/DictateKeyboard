@@ -738,6 +738,7 @@
     <string name="clip__paste_item">貼り付け</string>
     <string name="clip__back_to_text_input">テキスト入力に戻る</string>
     <string name="clip__cant_paste">このアプリはこのコンテンツの貼り付けを許可していません。</string>
+    <string name="clip__media_copied_to_clipboard">コピーしました — 長押しで貼り付けられます。このアプリはキーボードからの画像を受け付けません。</string>
     <string name="clipboard__cleared_primary_clip">メインクリップを消去しました</string>
     <string name="clipboard__cleared_history">履歴を消去しました</string>
     <string name="clipboard__cleared_full_history">全履歴を消去しました</string>
@@ -1395,6 +1396,12 @@
     <string name="dictate__providers_check_err_auth">キーが拒否されました。キーと、アドレスが同じアカウントのものかを確認してください。</string>
     <string name="dictate__providers_check_err_model">キーは有効ですが、このモデルは使用できません。別のモデルを選ぶか、プロバイダーのプロジェクト設定でこのモデルを許可してください。</string>
     <string name="dictate__error_model_unavailable">このキーではモデルを利用できません</string>
+    <string name="dictate__model_retiring_short">{provider}は{date}に{model}の提供を終了します</string>
+    <string name="dictate__model_retired_short">{provider}は{model}の提供を終了しました</string>
+    <string name="dictate__model_retiring_action">変更</string>
+    <string name="dictate__model_retiring_field">{provider}は{date}にこのモデルの提供を終了します。</string>
+    <string name="dictate__model_retired_field">{provider}は{date}にこのモデルの提供を終了しました。</string>
+    <string name="dictate__model_replacement">推奨される代替モデル：{model}</string>
     <string name="dictate__providers_check_err_quota">キーは有効ですが、アカウントの残量がないか上限を超えています。プロバイダーでプランを確認してください。</string>
     <string name="dictate__providers_check_err_network">サーバーに接続できませんでした。アドレスとインターネット接続を確認してください。</string>
     <string name="dictate__providers_check_err_timeout">時間内に応答がありませんでした。プロバイダーが混雑している可能性があります。もう一度お試しください。</string>
@@ -2513,8 +2520,8 @@
     <string name="sticker__source_hint">これは出発点であって保証ではありません — フォルダがなければ、選択画面はいつもの場所で開きます。Samsung のキーボードのようにステッカーを外に出さないアプリは、Dictate に共有するしかありません。</string>
     <string name="sticker__import_progress">コピー中 {done} / {total}</string>
     <string name="sticker__import_cancel">タップで停止します。コピー済みのものは残ります。</string>
-    <string name="sticker__refused_declares_nothing">このアプリはキーボードからの画像を受け付けません — クリップボードにコピーしました。長押しで貼り付けられます</string>
-    <string name="sticker__refused_accepts_only">このアプリは {accepted} のみ受け付けます。このステッカーは {own} です — クリップボードにコピーしました。長押しで貼り付けられます</string>
+    <string name="sticker__refused_declares_nothing">コピーしました — 長押しで貼り付けられます。このアプリはキーボードからの画像を受け付けません。</string>
+    <string name="sticker__refused_accepts_only">コピーしました — 長押しで貼り付けられます。このアプリは {accepted} のみ受け付けます。このステッカーは {own} です。</string>
     <string name="sticker__move_to_pack">パックに移動</string>
     <string name="sticker__pack_none">パックなし</string>
     <string name="sticker__move_failed">ステッカーを移動できませんでした</string>

@@ -771,6 +771,7 @@
     <string name="clip__paste_item">Beillesztés</string>
     <string name="clip__back_to_text_input">Vissza a szöveges bevitelre</string>
     <string name="clip__cant_paste">Ez az alkalmazás nem engedélyezi beilleszteni ezt a tartalmat.</string>
+    <string name="clip__media_copied_to_clipboard">Vágólapra másolva — hosszan nyomd meg a beillesztéshez. Ez az alkalmazás nem fogad képet a billentyűzetről.</string>
     <string name="clipboard__cleared_primary_clip">Elsődleges vágólap törölve</string>
     <string name="clipboard__cleared_history">Előzmények törölve</string>
     <string name="clipboard__cleared_full_history">Az összes előzmény törölve</string>
@@ -1460,6 +1461,12 @@
     <string name="dictate__providers_check_err_auth">A kulcsot elutasították. Ellenőrizd a kulcsot, és hogy a cím ugyanahhoz a fiókhoz tartozik-e.</string>
     <string name="dictate__providers_check_err_model">A kulcs működik, de ezt a modellt nem használhatja. Válasszon másik modellt, vagy engedélyezze ezt a szolgáltató projektbeállításaiban.</string>
     <string name="dictate__error_model_unavailable">A modell nem érhető el ehhez a kulcshoz</string>
+    <string name="dictate__model_retiring_short">A(z) {provider} {date} napján leállítja a(z) {model} modellt</string>
+    <string name="dictate__model_retired_short">A(z) {provider} leállította a(z) {model} modellt</string>
+    <string name="dictate__model_retiring_action">Módosítás</string>
+    <string name="dictate__model_retiring_field">A(z) {provider} {date} napján leállítja ezt a modellt.</string>
+    <string name="dictate__model_retired_field">A(z) {provider} {date} napján leállította ezt a modellt.</string>
+    <string name="dictate__model_replacement">Javasolt helyette: {model}</string>
     <string name="dictate__providers_check_err_quota">A kulcs működik, de a fiók kerete elfogyott, vagy túllépted a korlátot. Nézd meg a csomagodat a szolgáltatónál.</string>
     <string name="dictate__providers_check_err_network">A kiszolgáló nem érhető el. Ellenőrizd a címet és az internetkapcsolatot.</string>
     <string name="dictate__providers_check_err_timeout">Nem érkezett válasz időben. A szolgáltató lehet, hogy leterhelt – próbáld újra.</string>
@@ -2580,8 +2587,8 @@
     <string name="sticker__source_hint">Ezek kiindulópontok, nem garanciák — ha a mappa nincs meg, a választó a szokott helyen nyílik. Azok az alkalmazások, amelyek megtartják maguknak a matricáikat, például a Samsung billentyűzete, csak megosztani tudják őket a Dictate-tel.</string>
     <string name="sticker__import_progress">Másolás: {done} / {total}</string>
     <string name="sticker__import_cancel">Koppints a leállításhoz. Ami átmásolódott, megmarad.</string>
-    <string name="sticker__refused_declares_nothing">Ez az alkalmazás nem fogad képet a billentyűzetről — a vágólapra másolva, hosszan nyomd meg a beillesztéshez</string>
-    <string name="sticker__refused_accepts_only">Ez az alkalmazás csak ezt fogadja: {accepted}, ez a matrica pedig {own} — a vágólapra másolva, hosszan nyomd meg a beillesztéshez</string>
+    <string name="sticker__refused_declares_nothing">Vágólapra másolva — hosszan nyomd meg a beillesztéshez. Ez az alkalmazás nem fogad képet a billentyűzetről.</string>
+    <string name="sticker__refused_accepts_only">Vágólapra másolva — hosszan nyomd meg a beillesztéshez. Ez az alkalmazás csak ezt fogadja: {accepted}, ez a matrica pedig {own}.</string>
     <string name="sticker__move_to_pack">Áthelyezés csomagba</string>
     <string name="sticker__pack_none">Nincs csomag</string>
     <string name="sticker__move_failed">A matricát nem sikerült áthelyezni</string>

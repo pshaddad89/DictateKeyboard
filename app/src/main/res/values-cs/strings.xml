@@ -771,6 +771,7 @@
     <string name="clip__paste_item">Vložit</string>
     <string name="clip__back_to_text_input">Zpět na zadávání textu</string>
     <string name="clip__cant_paste">Tato aplikace neumožňuje vkládání daného obsahu.</string>
+    <string name="clip__media_copied_to_clipboard">Zkopírováno — dlouhým stiskem vložíte. Tato aplikace nepřijímá obrázky z klávesnice.</string>
     <string name="clipboard__cleared_primary_clip">Primární zkopírovaná položka vymazána</string>
     <string name="clipboard__cleared_history">Historie vymazána</string>
     <string name="clipboard__cleared_full_history">Celá historie vymazána</string>
@@ -1482,6 +1483,12 @@
     <string name="dictate__providers_check_err_auth">Klíč byl odmítnut. Zkontrolujte jej i to, zda adresa patří ke stejnému účtu.</string>
     <string name="dictate__providers_check_err_model">Klíč funguje, ale tento model používat nesmí. Vyberte jiný model, nebo jej povolte v nastavení projektu u poskytovatele.</string>
     <string name="dictate__error_model_unavailable">Model není pro tento klíč dostupný</string>
+    <string name="dictate__model_retiring_short">{provider} vypne {model} dne {date}</string>
+    <string name="dictate__model_retired_short">Poskytovatel {provider} vypnul {model}</string>
+    <string name="dictate__model_retiring_action">Změnit</string>
+    <string name="dictate__model_retiring_field">{provider} tento model vypne dne {date}.</string>
+    <string name="dictate__model_retired_field">Poskytovatel {provider} tento model vypnul dne {date}.</string>
+    <string name="dictate__model_replacement">Doporučená náhrada: {model}</string>
     <string name="dictate__providers_check_err_quota">Klíč funguje, ale účet nemá kvótu nebo překročil limit. Zkontrolujte svůj tarif u poskytovatele.</string>
     <string name="dictate__providers_check_err_network">Server nebylo možné kontaktovat. Zkontrolujte adresu a připojení k internetu.</string>
     <string name="dictate__providers_check_err_timeout">Žádná odpověď včas. Poskytovatel může být vytížený – zkuste to znovu.</string>
@@ -2606,8 +2613,8 @@
     <string name="sticker__source_hint">Jsou to výchozí body, ne záruky — pokud složka neexistuje, výběr se otevře jako obvykle. Aplikace, které si samolepky nechávají pro sebe, třeba klávesnice Samsungu, je umí jen sdílet do Dictate.</string>
     <string name="sticker__import_progress">Kopíruje se {done} z {total}</string>
     <string name="sticker__import_cancel">Klepnutím zastavíte. Co je zkopírované, zůstává.</string>
-    <string name="sticker__refused_declares_nothing">Tato aplikace nepřijímá obrázky z klávesnice — zkopírováno do schránky, dlouhým stiskem vložíte</string>
-    <string name="sticker__refused_accepts_only">Tato aplikace přijímá jen {accepted}, tato samolepka je {own} — zkopírováno do schránky, dlouhým stiskem vložíte</string>
+    <string name="sticker__refused_declares_nothing">Zkopírováno — dlouhým stiskem vložíte. Tato aplikace nepřijímá obrázky z klávesnice.</string>
+    <string name="sticker__refused_accepts_only">Zkopírováno — dlouhým stiskem vložíte. Tato aplikace přijímá jen {accepted}, tato samolepka je {own}.</string>
     <string name="sticker__move_to_pack">Přesunout do balíčku</string>
     <string name="sticker__pack_none">Bez balíčku</string>
     <string name="sticker__move_failed">Samolepku se nepodařilo přesunout</string>

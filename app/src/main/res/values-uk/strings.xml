@@ -648,6 +648,7 @@
     <string name="clip__paste_item">Вставити</string>
     <string name="clip__back_to_text_input">Повернутися до вводу тексту</string>
     <string name="clip__cant_paste">Цей додаток не дозволяє вставляти такі дані.</string>
+    <string name="clip__media_copied_to_clipboard">Скопійовано — утримуйте, щоб вставити. Цей застосунок не приймає зображення з клавіатури.</string>
     <string name="clipboard__cleared_primary_clip">Основний запис очищено</string>
     <string name="clipboard__cleared_history">Очищена історія</string>
     <string name="clipboard__cleared_full_history">Очищена повна історія</string>
@@ -1311,6 +1312,12 @@
     <string name="dictate__providers_check_err_auth">Ключ відхилено. Перевірте його та чи належить адреса до того самого облікового запису.</string>
     <string name="dictate__providers_check_err_model">Ключ працює, але не може використовувати цю модель. Виберіть іншу модель або дозвольте цю в налаштуваннях проєкту в постачальника.</string>
     <string name="dictate__error_model_unavailable">Модель недоступна для цього ключа</string>
+    <string name="dictate__model_retiring_short">{provider} вимкне {model} {date}</string>
+    <string name="dictate__model_retired_short">Постачальник {provider} вимкнув {model}</string>
+    <string name="dictate__model_retiring_action">Змінити</string>
+    <string name="dictate__model_retiring_field">{provider} вимкне цю модель {date}.</string>
+    <string name="dictate__model_retired_field">Постачальник {provider} вимкнув цю модель {date}.</string>
+    <string name="dictate__model_replacement">Рекомендована заміна: {model}</string>
     <string name="dictate__providers_check_err_quota">Ключ працює, але на рахунку немає квоти або перевищено ліміт. Перевірте свій тариф у постачальника.</string>
     <string name="dictate__providers_check_err_network">Не вдалося зв’язатися із сервером. Перевірте адресу та підключення до інтернету.</string>
     <string name="dictate__providers_check_err_timeout">Відповідь не надійшла вчасно. Постачальник може бути завантажений — спробуйте ще раз.</string>
@@ -2435,8 +2442,8 @@
     <string name="sticker__source_hint">Це відправні точки, а не гарантії: якщо теки немає, вибір відкриється як завжди. Застосунки, які тримають стікери при собі — наприклад, клавіатура Samsung, — можуть лише надіслати їх до Dictate через «Поділитися».</string>
     <string name="sticker__import_progress">Копіювання {done} з {total}</string>
     <string name="sticker__import_cancel">Торкніться, щоб зупинити. Скопійоване залишиться.</string>
-    <string name="sticker__refused_declares_nothing">Цей застосунок не приймає зображення з клавіатури — скопійовано в буфер обміну, утримуйте, щоб вставити</string>
-    <string name="sticker__refused_accepts_only">Цей застосунок приймає лише {accepted}, а цей стікер — {own}. Скопійовано в буфер обміну, утримуйте, щоб вставити</string>
+    <string name="sticker__refused_declares_nothing">Скопійовано — утримуйте, щоб вставити. Цей застосунок не приймає зображення з клавіатури.</string>
+    <string name="sticker__refused_accepts_only">Скопійовано — утримуйте, щоб вставити. Цей застосунок приймає лише {accepted}, а цей стікер — {own}.</string>
     <string name="sticker__move_to_pack">Перемістити до набору</string>
     <string name="sticker__pack_none">Без набору</string>
     <string name="sticker__move_failed">Не вдалося перемістити стікер</string>

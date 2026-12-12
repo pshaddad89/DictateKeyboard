@@ -129,8 +129,8 @@
     <string name="sticker__source_hint" comment="Note under the list; explains why some apps are missing from it">These are starting points, not guarantees — if a folder is not there, the picker opens as usual. Apps that keep their stickers to themselves, such as the Samsung keyboard, can only be shared to Dictate.</string>
     <string name="sticker__import_progress" comment="Preference title while copying; {done} of {total} files handled">Copying {done} of {total}</string>
     <string name="sticker__import_cancel" comment="Preference summary while copying; tapping stops it">Tap to stop. What has been copied stays.</string>
-    <string name="sticker__refused_declares_nothing" comment="Toast when the target app accepts no rich content at all">This app takes no images from the keyboard — copied to clipboard, long-press to paste</string>
-    <string name="sticker__refused_accepts_only" comment="Toast naming the formats the app accepts; {accepted} is a list of types, {own} the sticker\'s own">This app only takes {accepted}, this sticker is {own} — copied to clipboard, long-press to paste</string>
+    <string name="sticker__refused_declares_nothing" comment="Toast when the target app accepts no rich content at all. What to do comes first: a toast shows two lines, so whatever does not fit is cut off at the end">Copied — long-press to paste. This app takes no images from the keyboard.</string>
+    <string name="sticker__refused_accepts_only" comment="Toast naming the formats the app accepts; {accepted} is a list of types, {own} the sticker\'s own. What to do comes first: a toast shows two lines, so whatever does not fit is cut off at the end">Copied — long-press to paste. This app only takes {accepted}, this sticker is {own}.</string>
     <string name="sticker__move_to_pack" comment="Long-press action, moves a sticker into another pack">Move to pack</string>
     <string name="sticker__pack_none" comment="Entry that moves a sticker out of every pack, back into the main folder">No pack</string>
     <string name="sticker__move_failed" comment="Toast when a sticker could not be moved">Could not move the sticker</string>
@@ -1456,6 +1456,7 @@
     <string name="clip__paste_item">Paste</string>
     <string name="clip__back_to_text_input">Back to text input</string>
     <string name="clip__cant_paste">This app doesn\'t allow pasting this content.</string>
+    <string name="clip__media_copied_to_clipboard" comment="Toast when the app refuses an image or video from the clipboard history and it is copied to the system clipboard instead. What to do comes first: a toast shows two lines, so whatever does not fit is cut off at the end">Copied — long-press to paste. This app takes no images from the keyboard.</string>
     <string name="clipboard__cleared_primary_clip">Cleared primary clip</string>
     <string name="clipboard__cleared_history">Cleared history</string>
     <string name="clipboard__cleared_full_history">Cleared full history</string>
@@ -2239,6 +2240,12 @@
     <string name="dictate__providers_check_err_auth" comment="What to do when the provider rejected the key">The key was rejected. Check it, and that the endpoint belongs to the same account.</string>
     <string name="dictate__providers_check_err_model" comment="What to do when the key is valid but may not use the chosen model, e.g. an OpenAI project with a model allow-list">The key works, but may not use this model. Choose another model, or allow this one in the provider’s project settings.</string>
     <string name="dictate__error_model_unavailable" comment="Short error: the key is valid but may not use the chosen model, or the model does not exist">Model not available for this key</string>
+    <string name="dictate__model_retiring_short" comment="Smartbar notice, shown once to whoever has this model chosen: the provider will switch the model off on that date. {provider} is a provider name such as OpenAI, {model} a model id such as gpt-5, {date} a short date. Keep short: two short lines at most.">{provider} switches off {model} on {date}</string>
+    <string name="dictate__model_retired_short" comment="Smartbar notice and short error once the date has passed: the provider has switched the chosen model off, so requests with it fail. {provider} is a provider name, {model} a model id. Keep short.">{provider} switched off {model}</string>
+    <string name="dictate__model_retiring_action" comment="Short label of the accent pill beside the switch-off notice; it opens the AI providers settings, where another model is chosen. Must stay short.">Change</string>
+    <string name="dictate__model_retiring_field" comment="Warning under the model field of a provider account when the chosen model will be switched off by the provider on that date. {provider} is a provider name, {date} a date.">{provider} switches this model off on {date}.</string>
+    <string name="dictate__model_retired_field" comment="Warning under the model field of a provider account when the provider has already switched the chosen model off. {provider} is a provider name, {date} a date.">{provider} switched this model off on {date}.</string>
+    <string name="dictate__model_replacement" comment="Second sentence of the switch-off warning: the model the provider itself recommends instead. {model} is a model id such as gpt-6.2-sol.">Recommended instead: {model}</string>
     <string name="dictate__providers_check_err_quota" comment="What to do when the key works but the account has nothing left to spend">The key works, but the account is out of quota or over a rate limit. Check your plan with the provider.</string>
     <string name="dictate__providers_check_err_network" comment="What to do when the server could not be reached at all">The server could not be reached. Check the address and your internet connection.</string>
     <string name="dictate__providers_check_err_timeout" comment="What to do when the provider did not answer in time">No answer in time. The provider may be busy — try again.</string>

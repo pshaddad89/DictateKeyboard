@@ -407,7 +407,7 @@ class OpenAiCompatibleClient(
             request,
             temperature = OPENROUTER_TRANSCRIPTION_TEMPERATURE,
         ) {
-            openRouterProviderOptions(request)?.let { addFormDataPart("provider", it.toString()) }
+            addFormDataPart("provider", openRouterProviderOptions(request).toString())
         }
             .newBuilder()
             .tag(HttpCallDiagnostics::class.java, HttpCallDiagnostics(label))
@@ -458,7 +458,8 @@ class OpenAiCompatibleClient(
     }
 
     /**
-     * The prompt and the custom words as OpenRouter forwards them (issue #466), or null with neither.
+     * The provider options OpenRouter forwards: the prompt and the custom words (issue #466), and Cohere's
+     * transcript mode (#511).
      *
      * OpenRouter "accepts but ignores" a top-level `prompt`: with the names sample, every model it serves
      * wrote "Neve" for "Niamh" whether one was sent or not (2026-11-03). What it does forward is
@@ -472,14 +473,20 @@ class OpenAiCompatibleClient(
      * Every provider's options go along at once, which costs nothing: one of them serves the request, and
      * the others are never forwarded. Groq's `prompt` is OpenRouter's own example, and Together's own
      * endpoint reads one (a junk prompt changed its transcript, 2026-11-04).
+     *
+     * Cohere's `transcript_mode` goes on every request rather than only with a prompt or words (#511). Its
+     * Transcribe 2 models write down "um", "uh", stutters and false starts unless told `clean`, where every
+     * other model here leaves them out, as AssemblyAI does with disfluencies=false. Through OpenRouter that
+     * turned "Um, so can we, uh, move the, the meeting to Thursday?" into "So can we move the meeting to
+     * Thursday?", and a bogus value came back 400 from Cohere, so the option arrives (2026-12-09).
      */
-    private fun openRouterProviderOptions(request: TranscriptionRequest): JsonObject? {
+    private fun openRouterProviderOptions(request: TranscriptionRequest): JsonObject {
         val prompt = request.prompt?.takeIf { it.isNotBlank() }
         val bias = VocabularyField.MISTRAL.fit(request.vocabulary)
         val phrases = VocabularyField.AZURE.fit(request.vocabulary)
-        if (prompt == null && bias.isEmpty() && phrases.isEmpty()) return null
         return buildJsonObject {
             putJsonObject("options") {
+                putJsonObject("cohere") { put("transcript_mode", "clean") }
                 if (prompt != null) {
                     OPENROUTER_PROMPT_PROVIDERS.forEach { slug -> putJsonObject(slug) { put("prompt", prompt) } }
                 }
@@ -773,9 +780,13 @@ class OpenAiCompatibleClient(
         val lang = request.language?.takeIf { it.isNotEmpty() && it != "detect" }
         val createDto = AssemblyCreateDto(
             audioUrl = uploadUrl,
-            speechModels = request.model.takeIf { it.isNotBlank() }?.let { listOf(it) },
+            speechModels = assemblySpeechModels(request.model),
             languageCode = lang,
             languageDetection = if (lang == null) true else null,
+            // AssemblyAI-STT-3.7 keeps fillers, stutters, false starts and "gonna" unless asked not to, where
+            // every model before it removed them; the field makes the old behaviour explicit for all of them
+            // (their 3.7 migration guide, read 2026-12-02).
+            disfluencies = false,
             // The custom words (#466), billed at $0.05 an hour more. With the names sample Universal-3 Pro
             // went from "Shivan … Neev" to both names (2026-11-04); the field arrives on every model, since
             // each refuses a list over its own limit by name.
@@ -1911,6 +1922,7 @@ class OpenAiCompatibleClient(
         @SerialName("language_code") val languageCode: String? = null,
         @SerialName("language_detection") val languageDetection: Boolean? = null,
         @SerialName("keyterms_prompt") val keytermsPrompt: List<String>? = null,
+        val disfluencies: Boolean? = null,
     )
 
     @Serializable
@@ -2304,6 +2316,22 @@ class OpenAiCompatibleClient(
 
         /** Its documented 256 MB, read as the smaller of the two meanings. */
         private const val ASSEMBLYAI_DICTATION_MAX_BYTES = 256L * 1000 * 1000
+
+        /** AssemblyAI's 99-language model, the one that takes over where another does not know the language. */
+        private const val ASSEMBLYAI_UNIVERSAL_2 = "universal-2"
+
+        /**
+         * The job's `speech_models`: the chosen model, then Universal-2 for the languages it does not know.
+         *
+         * Until AssemblyAI-STT-3.7 a model fell back to Universal-2 by itself when the detected language was not
+         * one of its own. 3.7 no longer does with language detection on: it transcribes everything itself, and
+         * AssemblyAI's migration guide (read 2026-12-02) says to name Universal-2 for that. Naming it costs
+         * nothing where the model knows the language; 3.7 takes priority wherever it stands in the list.
+         */
+        internal fun assemblySpeechModels(model: String): List<String>? {
+            val chosen = model.trim().takeIf { it.isNotEmpty() } ?: return null
+            return if (chosen == ASSEMBLYAI_UNIVERSAL_2) listOf(chosen) else listOf(chosen, ASSEMBLYAI_UNIVERSAL_2)
+        }
 
         /**
          * The Dictation endpoint beside the account's own host: `api.assemblyai.com` → `dictation.assemblyai.com`,

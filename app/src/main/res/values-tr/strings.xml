@@ -763,6 +763,7 @@
     <string name="clip__paste_item">Yapıştır</string>
     <string name="clip__back_to_text_input">Metin girişine geri dön</string>
     <string name="clip__cant_paste">Bu uygulama bu içeriğin yapıştırılmasına izin vermiyor.</string>
+    <string name="clip__media_copied_to_clipboard">Kopyalandı — yapıştırmak için uzun basın. Bu uygulama klavyeden görsel kabul etmiyor.</string>
     <string name="clipboard__cleared_primary_clip">Birincil klip temizlendi</string>
     <string name="clipboard__cleared_history">Geçmiş temizlendi</string>
     <string name="clipboard__cleared_full_history">Tüm geçmiş temizlendi</string>
@@ -1444,6 +1445,12 @@
     <string name="dictate__providers_check_err_auth">Anahtar reddedildi. Anahtarı ve adresin aynı hesaba ait olup olmadığını denetleyin.</string>
     <string name="dictate__providers_check_err_model">Anahtar çalışıyor ancak bu modeli kullanamıyor. Başka bir model seçin veya bu modele sağlayıcının proje ayarlarında izin verin.</string>
     <string name="dictate__error_model_unavailable">Model bu anahtar için kullanılamıyor</string>
+    <string name="dictate__model_retiring_short">{provider}, {model} modelini {date} tarihinde kapatacak</string>
+    <string name="dictate__model_retired_short">{provider}, {model} modelini kapattı</string>
+    <string name="dictate__model_retiring_action">Değiştir</string>
+    <string name="dictate__model_retiring_field">{provider} bu modeli {date} tarihinde kapatacak.</string>
+    <string name="dictate__model_retired_field">{provider} bu modeli {date} tarihinde kapattı.</string>
+    <string name="dictate__model_replacement">Önerilen alternatif: {model}</string>
     <string name="dictate__providers_check_err_quota">Anahtar çalışıyor ama hesabın kotası bitmiş ya da bir sınır aşılmış. Sağlayıcıdaki planınızı denetleyin.</string>
     <string name="dictate__providers_check_err_network">Sunucuya ulaşılamadı. Adresi ve internet bağlantınızı denetleyin.</string>
     <string name="dictate__providers_check_err_timeout">Zamanında yanıt gelmedi. Sağlayıcı yoğun olabilir — yeniden deneyin.</string>
@@ -2564,8 +2571,8 @@
     <string name="sticker__source_hint">Bunlar başlangıç noktalarıdır, garanti değil — klasör yoksa seçici her zamanki gibi açılır. Çıkartmalarını kendine saklayan uygulamalar, örneğin Samsung klavyesi, yalnızca Dictate ile paylaşılabilir.</string>
     <string name="sticker__import_progress">Kopyalanıyor: {done} / {total}</string>
     <string name="sticker__import_cancel">Durdurmak için dokunun. Kopyalananlar kalır.</string>
-    <string name="sticker__refused_declares_nothing">Bu uygulama klavyeden görsel kabul etmiyor — panoya kopyalandı, yapıştırmak için uzun basın</string>
-    <string name="sticker__refused_accepts_only">Bu uygulama yalnızca {accepted} kabul ediyor, bu çıkartma ise {own} — panoya kopyalandı, yapıştırmak için uzun basın</string>
+    <string name="sticker__refused_declares_nothing">Kopyalandı — yapıştırmak için uzun basın. Bu uygulama klavyeden görsel kabul etmiyor.</string>
+    <string name="sticker__refused_accepts_only">Kopyalandı — yapıştırmak için uzun basın. Bu uygulama yalnızca {accepted} kabul ediyor, bu çıkartma ise {own}.</string>
     <string name="sticker__move_to_pack">Bir pakete taşı</string>
     <string name="sticker__pack_none">Paket yok</string>
     <string name="sticker__move_failed">Çıkartma taşınamadı</string>

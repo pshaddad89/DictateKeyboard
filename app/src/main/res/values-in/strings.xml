@@ -756,6 +756,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="clip__paste_item">Tempel</string>
     <string name="clip__back_to_text_input">Kembali ke teks input</string>
     <string name="clip__cant_paste">Aplikasi ini tidak mengizinkan untuk menempel konten ini.</string>
+    <string name="clip__media_copied_to_clipboard">Disalin — tekan lama untuk menempel. Aplikasi ini tidak menerima gambar dari papan ketik.</string>
     <string name="clipboard__cleared_primary_clip">Klip utama dibersihkan</string>
     <string name="clipboard__cleared_history">Riwayat dibersihkan</string>
     <string name="clipboard__cleared_full_history">Seluruh riwayat dibersihkan</string>
@@ -1415,6 +1416,12 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__providers_check_err_auth">Kunci ditolak. Periksa kunci dan pastikan alamatnya milik akun yang sama.</string>
     <string name="dictate__providers_check_err_model">Kunci berfungsi, tetapi tidak boleh memakai model ini. Pilih model lain atau izinkan model ini di setelan proyek penyedia.</string>
     <string name="dictate__error_model_unavailable">Model tidak tersedia untuk kunci ini</string>
+    <string name="dictate__model_retiring_short">{provider} akan menghentikan {model} pada {date}</string>
+    <string name="dictate__model_retired_short">{provider} telah menghentikan {model}</string>
+    <string name="dictate__model_retiring_action">Ubah</string>
+    <string name="dictate__model_retiring_field">{provider} akan menghentikan model ini pada {date}.</string>
+    <string name="dictate__model_retired_field">{provider} telah menghentikan model ini pada {date}.</string>
+    <string name="dictate__model_replacement">Pengganti yang disarankan: {model}</string>
     <string name="dictate__providers_check_err_quota">Kunci berfungsi, tetapi kuota akun habis atau melebihi batas. Periksa paket Anda di penyedia.</string>
     <string name="dictate__providers_check_err_network">Server tidak dapat dijangkau. Periksa alamat dan koneksi internet Anda.</string>
     <string name="dictate__providers_check_err_timeout">Tidak ada jawaban tepat waktu. Penyedia mungkin sibuk — coba lagi.</string>
@@ -2533,8 +2540,8 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="sticker__source_hint">Ini titik awal, bukan jaminan — kalau foldernya tidak ada, pemilih terbuka seperti biasa. Aplikasi yang menyimpan stikernya sendiri, seperti papan ketik Samsung, hanya bisa dibagikan ke Dictate.</string>
     <string name="sticker__import_progress">Menyalin {done} dari {total}</string>
     <string name="sticker__import_cancel">Ketuk untuk berhenti. Yang sudah tersalin tetap ada.</string>
-    <string name="sticker__refused_declares_nothing">Aplikasi ini tidak menerima gambar dari papan ketik — disalin ke papan klip, tekan lama untuk menempel</string>
-    <string name="sticker__refused_accepts_only">Aplikasi ini hanya menerima {accepted}, stiker ini {own} — disalin ke papan klip, tekan lama untuk menempel</string>
+    <string name="sticker__refused_declares_nothing">Disalin — tekan lama untuk menempel. Aplikasi ini tidak menerima gambar dari papan ketik.</string>
+    <string name="sticker__refused_accepts_only">Disalin — tekan lama untuk menempel. Aplikasi ini hanya menerima {accepted}, stiker ini {own}.</string>
     <string name="sticker__move_to_pack">Pindahkan ke paket</string>
     <string name="sticker__pack_none">Tanpa paket</string>
     <string name="sticker__move_failed">Stiker tidak dapat dipindahkan</string>
