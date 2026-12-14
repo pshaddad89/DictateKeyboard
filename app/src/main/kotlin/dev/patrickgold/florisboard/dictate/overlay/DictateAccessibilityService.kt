@@ -145,6 +145,7 @@ class DictateAccessibilityService : AccessibilityService() {
         registerScreenReceiver()
         refreshScreenState()
         bubble = DictateBubbleController(this).also { it.start() }
+        dev.patrickgold.florisboard.dictate.garmin.MemoUnlockCard.attach(this) // FORK ADDITION: Garmin memos
         updateEditableFocus()
     }
 

@@ -31,6 +31,7 @@ import java.text.DecimalFormat
 import kotlin.math.roundToInt
 import dev.patrickgold.jetpref.material.ui.JetPrefAlertDialog
 import dev.patrickgold.florisboard.dictate.DictateLongformMode
+import dev.patrickgold.florisboard.dictate.garmin.VoiceMemosPreference
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bluetooth
@@ -268,6 +269,7 @@ fun DictateScreen() = FlorisScreen {
             summary = stringRes(R.string.dictate__wear_summary),
             onClick = { navController.navigate(Routes.Settings.DictateWear) },
         )
+        VoiceMemosPreference() // FORK ADDITION: memos from a Garmin watch
     }
 }
 

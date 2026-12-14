@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  FORK ADDITION (pshaddad89/DictateKeyboard): strings for the Garmin voice memos (dictate/garmin/).
+  Kept out of strings.xml so upstream merges never collide with them, and marked untranslatable so the
+  missing translations in the other locales are not a lint error; they fall back to English.
+-->
+<resources>
+    <string name="garmin_memo__title" translatable="false">Voice memos</string>
+    <string name="garmin_memo__summary" translatable="false">Memos from your Garmin watch, and their reminders</string>
+
+    <!-- Memo text stand-ins -->
+    <string name="garmin_memo__transcribing" translatable="false">Transcribing…</string>
+    <string name="garmin_memo__no_words" translatable="false">No words recognised. Play the audio to check.</string>
+    <string name="garmin_memo__failed" translatable="false">Not transcribed: %1$s</string>
+    <string name="garmin_memo__will_retry" translatable="false">Not transcribed yet, trying again later: %1$s</string>
+
+    <!-- Notifications -->
+    <string name="garmin_memo__channel" translatable="false">Voice memos</string>
+    <string name="garmin_memo__channel_playback" translatable="false">Voice memo playback</string>
+    <string name="garmin_memo__notification_title" translatable="false">Voice memo, %1$s</string>
+    <string name="garmin_memo__notification_public" translatable="false">Voice memo</string>
+    <string name="garmin_memo__notification_public_text" translatable="false">Unlock to read it</string>
+    <string name="garmin_memo__playing" translatable="false">Playing voice memo</string>
+
+    <!-- Actions -->
+    <string name="garmin_memo__done" translatable="false">Done</string>
+    <string name="garmin_memo__reopen" translatable="false">Move to Open</string>
+    <string name="garmin_memo__snooze" translatable="false">Snooze</string>
+    <string name="garmin_memo__snooze_hour" translatable="false">1 hour</string>
+    <string name="garmin_memo__snooze_tomorrow" translatable="false">Tomorrow morning</string>
+    <string name="garmin_memo__snoozed_until" translatable="false">Snoozed until %1$s</string>
+    <string name="garmin_memo__play" translatable="false">Play audio</string>
+    <string name="garmin_memo__stop" translatable="false">Stop</string>
+    <string name="garmin_memo__copy" translatable="false">Copy</string>
+    <string name="garmin_memo__share" translatable="false">Share</string>
+    <string name="garmin_memo__edit" translatable="false">Edit text</string>
+    <string name="garmin_memo__retry" translatable="false">Transcribe again</string>
+    <string name="garmin_memo__delete" translatable="false">Delete</string>
+    <string name="garmin_memo__delete_confirm" translatable="false">Delete this memo and its audio? This can\'t be undone.</string>
+    <string name="garmin_memo__more" translatable="false">More</string>
+    <string name="garmin_memo__save" translatable="false">Save</string>
+    <string name="garmin_memo__cancel" translatable="false">Cancel</string>
+    <string name="garmin_memo__close" translatable="false">Close</string>
+    <string name="garmin_memo__back" translatable="false">Back</string>
+
+    <!-- Screen -->
+    <string name="garmin_memo__tab_open" translatable="false">Open (%1$d)</string>
+    <string name="garmin_memo__tab_done" translatable="false">Done (%1$d)</string>
+    <string name="garmin_memo__tab_settings" translatable="false">Settings</string>
+    <string name="garmin_memo__empty_open" translatable="false">No open memos. Press Start in Voice Memo on your watch to record one.</string>
+    <string name="garmin_memo__empty_done" translatable="false">Memos you mark as done appear here.</string>
+    <string name="garmin_memo__no_notifications" translatable="false">Notifications are off for Dictate, so reminders can\'t be shown.</string>
+    <string name="garmin_memo__turn_on" translatable="false">Turn on</string>
+
+    <!-- Settings -->
+    <string name="garmin_memo__watch" translatable="false">Watch</string>
+    <string name="garmin_memo__status_starting" translatable="false">Connecting to Garmin Connect…</string>
+    <string name="garmin_memo__status_no_gcm" translatable="false">Garmin Connect isn\'t installed on this phone.</string>
+    <string name="garmin_memo__status_unavailable" translatable="false">Can\'t reach Garmin Connect. Open or update it, then come back.</string>
+    <string name="garmin_memo__status_no_watch" translatable="false">No watch is paired in Garmin Connect.</string>
+    <string name="garmin_memo__status_away" translatable="false">Your watch isn\'t connected right now. Memos stay on it until it is.</string>
+    <string name="garmin_memo__status_connected" translatable="false">Connected</string>
+    <string name="garmin_memo__show_again" translatable="false">Show again when swiped away</string>
+    <string name="garmin_memo__show_again_summary" translatable="false">A reminder stays until you tap Done or Snooze</string>
+    <string name="garmin_memo__show_on_unlock" translatable="false">Show on unlock</string>
+    <string name="garmin_memo__show_on_unlock_summary" translatable="false">Float a card with your open memos after you unlock the phone</string>
+    <string name="garmin_memo__needs_accessibility" translatable="false">This needs Dictate\'s accessibility service, the same one the floating button uses. It is off.</string>
+    <string name="garmin_memo__memo_style" translatable="false">Tidy into a short note</string>
+    <string name="garmin_memo__memo_style_summary" translatable="false">Sends the transcript to your rewording provider with the prompt below. It can change wording, so check names and doses against the audio.</string>
+    <string name="garmin_memo__memo_style_prompt" translatable="false">Prompt</string>
+    <string name="garmin_memo__provider_note" translatable="false">Memos use your transcription provider, language and custom words. Automatic rewording follows the switch under Wear OS.</string>
+</resources>

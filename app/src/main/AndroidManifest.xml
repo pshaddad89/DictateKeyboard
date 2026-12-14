@@ -28,6 +28,9 @@
     <!-- On-device model downloads that keep running in the background (issue #207). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
 
+    <!-- FORK ADDITION: playing a Garmin voice memo from its notification, with the app closed. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+
     <!-- Android 11+ only: Define that FlorisBoard requests to see all apps that
           ship with an IME or Spell Check service. This is used to guide the user
           in the Settings Ui why FlorisBoard may not be working.
@@ -130,6 +133,42 @@
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true"/>
         </service>
+
+        <!-- FORK ADDITION: voice memos from a Garmin watch (dictate/garmin/). The receiver has to be exported
+             for Garmin Connect, which sends it every message from the watch. The SDK's own binding service is
+             an alternative to it that isn't used, so it is left out. -->
+        <activity
+            android:name="dev.patrickgold.florisboard.dictate.garmin.VoiceMemosActivity"
+            android:label="@string/garmin_memo__title"
+            android:theme="@style/FlorisAppTheme"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="false"/>
+        <receiver
+            android:name="dev.patrickgold.florisboard.dictate.garmin.GarminMessageReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.garmin.android.connectiq.INCOMING_MESSAGE"/>
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="dev.patrickgold.florisboard.dictate.garmin.MemoActionReceiver"
+            android:exported="false"/>
+        <service
+            android:name="dev.patrickgold.florisboard.dictate.garmin.MemoTranscribeJob"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false"/>
+        <service
+            android:name="dev.patrickgold.florisboard.dictate.garmin.MemoPlaybackService"
+            android:foregroundServiceType="mediaPlayback"
+            android:exported="false"/>
+        <provider
+            android:name="dev.patrickgold.florisboard.dictate.garmin.GarminStartup"
+            android:authorities="${applicationId}.garmin-startup"
+            android:exported="false"/>
+        <service
+            android:name="com.garmin.android.connectiq.IQGarminBindingService"
+            tools:node="remove"/>
 
         <!-- Spellchecker service -->
         <service

@@ -75,6 +75,7 @@ configure<ApplicationExtension> {
         versionName = projectVersionName.substringBefore("-")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        proguardFile("proguard-garmin.pro") // FORK ADDITION: Garmin voice memos
 
         // sherpa-onnx on-device STT (issue #104): ship the ABIs the vendored native libs cover —
         // arm64-v8a (modern phones), armeabi-v7a (older 32-bit devices) and x86_64.
@@ -296,6 +297,9 @@ dependencies {
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(projects.lib.kotlin)
     implementation(projects.lib.snygg)
+
+    // FORK ADDITION: voice memos from a Garmin watch (dictate/garmin/), through Garmin Connect.
+    implementation("com.garmin.connectiq:ciq-companion-app-sdk:2.4.0@aar")
 
     testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.kotest.property)
