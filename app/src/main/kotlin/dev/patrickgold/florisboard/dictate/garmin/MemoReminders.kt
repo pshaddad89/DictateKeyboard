@@ -100,9 +100,18 @@ object MemoReminders {
         }
     }
 
-    /** Within a few minutes of [at]: exact alarms need a permission this isn't worth. */
-    private fun setAlarm(context: Context, id: Long, at: Long) =
-        alarms(context).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarm(context, id))
+    /** Whether Android lets snoozes end on time ("Alarms & reminders" in the app's settings). */
+    fun exactAlarmsAllowed(context: Context): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms(context).canScheduleExactAlarms()
+
+    /** Without the exact alarm permission Android may run it up to about 45 minutes late per hour. */
+    private fun setAlarm(context: Context, id: Long, at: Long) {
+        if (exactAlarmsAllowed(context)) {
+            alarms(context).setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarm(context, id))
+        } else {
+            alarms(context).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarm(context, id))
+        }
+    }
 
     private fun alarms(context: Context) = context.getSystemService(AlarmManager::class.java)
 

@@ -75,7 +75,10 @@ class GarminStartup : ContentProvider() {
                 // Back on before the phone had locked itself: there will be no unlock
                 Intent.ACTION_SCREEN_ON -> {
                     val keyguard = context.getSystemService(KeyguardManager::class.java)
-                    if (!keyguard.isKeyguardLocked) MemoNotifier.onLockChanged(context, locked = false)
+                    if (!keyguard.isKeyguardLocked) {
+                        MemoNotifier.onLockChanged(context, locked = false)
+                        MemoUnlockCard.showIfWanted(context)
+                    }
                 }
             }
         }

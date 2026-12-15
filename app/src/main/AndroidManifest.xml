@@ -30,6 +30,8 @@
 
     <!-- FORK ADDITION: playing a Garmin voice memo from its notification, with the app closed. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+    <!-- FORK ADDITION: a snoozed voice memo comes back on time. Asked for in Voice memos, never required. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
 
     <!-- Android 11+ only: Define that FlorisBoard requests to see all apps that
           ship with an IME or Spell Check service. This is used to guide the user

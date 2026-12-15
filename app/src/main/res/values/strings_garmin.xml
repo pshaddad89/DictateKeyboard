@@ -50,6 +50,7 @@
     <string name="garmin_memo__empty_open" translatable="false">No open memos. Press Start in Voice Memo on your watch to record one.</string>
     <string name="garmin_memo__empty_done" translatable="false">Memos you mark as done appear here.</string>
     <string name="garmin_memo__no_notifications" translatable="false">Notifications are off for Dictate, so reminders can\'t be shown.</string>
+    <string name="garmin_memo__no_exact_alarms" translatable="false">Snoozed reminders can come up to 45 minutes late. Allow \"Alarms &amp; reminders\" for exact times.</string>
     <string name="garmin_memo__turn_on" translatable="false">Turn on</string>
 
     <!-- Settings -->

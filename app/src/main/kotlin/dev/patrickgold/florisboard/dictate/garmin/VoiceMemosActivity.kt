@@ -106,6 +106,7 @@ class VoiceMemosActivity : ComponentActivity() {
     private val prefs by FlorisPreferenceStore
     private val notificationsOn = mutableStateOf(true)
     private val overlayReady = mutableStateOf(false)
+    private val exactAlarms = mutableStateOf(true)
     private val askForNotifications =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) MemoReminders.restore(applicationContext)
@@ -132,6 +133,7 @@ class VoiceMemosActivity : ComponentActivity() {
     private fun check() {
         notificationsOn.value = NotificationManagerCompat.from(this).areNotificationsEnabled()
         overlayReady.value = DictateAccessibilityService.isRunning
+        exactAlarms.value = MemoReminders.exactAlarmsAllowed(this)
     }
 
     private fun requestNotifications() {
@@ -176,6 +178,12 @@ class VoiceMemosActivity : ComponentActivity() {
                 }
                 if (!notificationsOn.value) {
                     Hint(stringResource(R.string.garmin_memo__no_notifications)) { openNotificationSettings() }
+                } else if (!exactAlarms.value && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    Hint(stringResource(R.string.garmin_memo__no_exact_alarms)) {
+                        startActivity(
+                            Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:$packageName")),
+                        )
+                    }
                 }
                 when (tab) {
                     0 -> MemoList(open, stringResource(R.string.garmin_memo__empty_open))
