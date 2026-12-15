@@ -230,7 +230,9 @@ class VoiceMemosActivity : ComponentActivity() {
             Column(Modifier.padding(start = 16.dp, top = 12.dp, end = 4.dp, bottom = 4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        timeOf(context, memo.recordedAt) + " · " + DateUtils.formatElapsedTime(memo.durationMs / 1000),
+                        timeOf(context, memo.recordedAt) +
+                            // Unknown for a memo the watch saved after a crash
+                            if (memo.durationMs > 0) " · " + DateUtils.formatElapsedTime(memo.durationMs / 1000) else "",
                         Modifier.weight(1f),
                         style = MaterialTheme.typography.labelMedium,
                     )
