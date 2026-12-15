@@ -27,7 +27,9 @@ import androidx.core.content.IntentCompat
 import com.garmin.android.connectiq.ConnectIQ
 import com.garmin.android.connectiq.IQApp
 import com.garmin.android.connectiq.IQDevice
-import com.garmin.android.connectiq.IQMessageHelper
+import com.garmin.monkeybrains.serialization.MonkeyArray
+import com.garmin.monkeybrains.serialization.MonkeyHash
+import com.garmin.monkeybrains.serialization.MonkeyType
 import com.garmin.monkeybrains.serialization.Serializer
 import kotlin.concurrent.thread
 
@@ -112,7 +114,15 @@ class GarminMessageReceiver : BroadcastReceiver() {
         val watch = IntentCompat.getParcelableExtra(intent, ConnectIQ.EXTRA_REMOTE_DEVICE, IQDevice::class.java)
         val payload = intent.getByteArrayExtra(ConnectIQ.EXTRA_PAYLOAD)
         if (watch == null || payload == null || !isOurs(app)) return null
-        return watch to Serializer.deserialize(payload).map { IQMessageHelper.convertToJava(it) }
+        return watch to Serializer.deserialize(payload).map { plain(it) }
+    }
+
+    /** Unwraps the SDK's types, as its own listener does (its helper for that is internal). */
+    private fun plain(value: Any?): Any? = when (value) {
+        is MonkeyHash -> value.toJava().entries.associate { plain(it.key) to plain(it.value) }
+        is MonkeyArray -> value.toJava().map { plain(it) }
+        is MonkeyType<*> -> value.toJava()
+        else -> value
     }
 
     private fun isOurs(app: IQApp?): Boolean =
